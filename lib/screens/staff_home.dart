@@ -1,6 +1,8 @@
 import 'package:korochka/data/bakery_store.dart';
 import 'package:korochka/screens/auth_screen.dart';
+import 'package:korochka/screens/report_screen.dart';
 import 'package:korochka/screens/staff_orders_screen.dart';
+import 'package:korochka/screens/stock_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 class StaffHome extends StatefulWidget {
@@ -74,6 +76,9 @@ class _StaffHomeState extends State<StaffHome> {
     if (_tabIndex == 0) {
       return StaffOrdersScreen(store: widget.store);
     }
-    return const Center(child: Text('Скоро'));
+    if (_tabIndex == 1) {
+      return StockScreen(store: widget.store);
+    }
+    return ReportScreen(store: widget.store);
   }
 }
