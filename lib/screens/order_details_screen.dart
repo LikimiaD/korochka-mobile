@@ -40,6 +40,18 @@ class OrderDetailsScreen extends StatelessWidget {
     }
   }
 
+  void _repeatOrder(BuildContext context, Order order) {
+    final addedCount = store.repeatOrder(order.number);
+    var message = 'Заказ добавлен в корзину';
+    if (addedCount == 0) {
+      message = 'Этих товаров сейчас нет в наличии';
+    } else if (addedCount < order.items.length) {
+      message = 'Добавлено частично: некоторых товаров нет в наличии';
+    }
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -120,6 +132,12 @@ class OrderDetailsScreen extends StatelessWidget {
           key: const Key('advance_status'),
           onPressed: () => store.advanceOrderStatus(orderNumber),
           child: Text(actionTitle),
+        ),
+      if (!byStaff)
+        OutlinedButton(
+          key: const Key('repeat_order'),
+          onPressed: () => _repeatOrder(context, order),
+          child: const Text('Повторить заказ'),
         ),
       if (order.status.canBeCancelled(byStaff: byStaff))
         OutlinedButton(

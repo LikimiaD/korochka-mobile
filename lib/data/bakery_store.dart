@@ -245,6 +245,21 @@ class BakeryStore extends ChangeNotifier {
     return true;
   }
 
+  int repeatOrder(int number) {
+    final order = findOrder(number);
+    if (order == null) {
+      return 0;
+    }
+    var addedCount = 0;
+    for (final item in order.items) {
+      final product = findProduct(item.productId);
+      if (product != null && addCartItem(product, quantity: item.quantity)) {
+        addedCount++;
+      }
+    }
+    return addedCount;
+  }
+
   bool cancelOrder(int number, {required bool byStaff}) {
     final order = findOrder(number);
     if (order == null || !order.status.canBeCancelled(byStaff: byStaff)) {

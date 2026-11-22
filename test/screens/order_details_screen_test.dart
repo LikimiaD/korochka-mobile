@@ -168,4 +168,90 @@ void main() {
     );
     expect(find.byKey(const Key('advance_status')), findsNothing);
   });
+
+  testWidgets('OrderDetailsScreen: customer repeats the order', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: OrderDetailsScreen(
+          store: store,
+          orderNumber: 106,
+          byStaff: false,
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(const Key('repeat_order')));
+    await tester.pumpAndSettle();
+    expect(store.cartCount, 3);
+    expect(find.text('Заказ добавлен в корзину'), findsOneWidget);
+  });
+
+  testWidgets('OrderDetailsScreen: partial repeat is reported', (tester) async {
+    store.setProductAvailability(5, false);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: OrderDetailsScreen(
+          store: store,
+          orderNumber: 106,
+          byStaff: false,
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(const Key('repeat_order')));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Добавлено частично: некоторых товаров нет в наличии'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('OrderDetailsScreen: nothing available keeps the cart empty', (
+    tester,
+  ) async {
+    store.setProductAvailability(5, false);
+    store.setProductAvailability(12, false);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: OrderDetailsScreen(
+          store: store,
+          orderNumber: 106,
+          byStaff: false,
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(const Key('repeat_order')));
+    await tester.pumpAndSettle();
+    expect(store.cart, isEmpty);
+    expect(find.text('Этих товаров сейчас нет в наличии'), findsOneWidget);
+  });
+
+  testWidgets('OrderDetailsScreen: staff has no repeat button', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: OrderDetailsScreen(store: store, orderNumber: 106, byStaff: true),
+      ),
+    );
+    expect(find.byKey(const Key('repeat_order')), findsNothing);
+  });
+
+  testWidgets('OrderDetailsScreen: repeat stays after the order is cancelled', (
+    tester,
+  ) async {
+    store.cancelOrder(106, byStaff: false);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: OrderDetailsScreen(
+          store: store,
+          orderNumber: 106,
+          byStaff: false,
+        ),
+      ),
+    );
+    expect(find.byKey(const Key('repeat_order')), findsOneWidget);
+    expect(find.byKey(const Key('cancel_order')), findsNothing);
+  });
 }
