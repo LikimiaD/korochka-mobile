@@ -3,6 +3,7 @@ import 'package:korochka/data/pickup_slots.dart';
 import 'package:korochka/models/product.dart';
 import 'package:korochka/screens/product_screen.dart';
 import 'package:korochka/theme.dart';
+import 'package:korochka/widgets/glow_background.dart';
 import 'package:korochka/widgets/oven_card.dart';
 import 'package:korochka/widgets/product_plate.dart';
 import 'package:material_ui/material_ui.dart';
@@ -31,25 +32,33 @@ class _CatalogScreenState extends State<CatalogScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: widget.store,
-      builder: (context, child) {
-        final barHeight = MediaQuery.paddingOf(context).bottom;
-        return ListView(
-          padding: EdgeInsets.only(bottom: barHeight + AppSpacing.l),
-          children: [
-            _buildHeader(),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
-              child: OvenCard(store: widget.store, onOpen: _openProduct),
-            ),
-            const SizedBox(height: AppSpacing.l),
-            _buildChips(),
-            const SizedBox(height: AppSpacing.m),
-            _buildGrid(),
-          ],
-        );
-      },
+    return GlowBackground(
+      glow: const Alignment(0, -0.7),
+      child: SafeArea(
+        bottom: false,
+        child: ListenableBuilder(
+          listenable: widget.store,
+          builder: (context, child) => _buildPage(context),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPage(BuildContext context) {
+    final barHeight = MediaQuery.paddingOf(context).bottom;
+    return ListView(
+      padding: EdgeInsets.only(bottom: barHeight + AppSpacing.l),
+      children: [
+        _buildHeader(),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
+          child: OvenCard(store: widget.store, onOpen: _openProduct),
+        ),
+        const SizedBox(height: AppSpacing.l),
+        _buildChips(),
+        const SizedBox(height: AppSpacing.m),
+        _buildGrid(),
+      ],
     );
   }
 

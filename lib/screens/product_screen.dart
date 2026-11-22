@@ -4,9 +4,14 @@ import 'package:korochka/format/datetime.dart';
 import 'package:korochka/format/price.dart';
 import 'package:korochka/models/product.dart';
 import 'package:korochka/theme.dart';
+import 'package:korochka/widgets/glass_icon_button.dart';
+import 'package:korochka/widgets/glass_panel.dart';
+import 'package:korochka/widgets/glow_background.dart';
 import 'package:korochka/widgets/product_image.dart';
 import 'package:korochka/widgets/quantity_stepper.dart';
 import 'package:material_ui/material_ui.dart';
+
+const double productPhotoHeight = 248;
 
 class ProductScreen extends StatefulWidget {
   const ProductScreen({super.key, required this.store, required this.product});
@@ -40,70 +45,119 @@ class _ProductScreenState extends State<ProductScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final product = widget.product;
-    final now = widget.store.now;
-    final bakeTime = findNextBakeTime(product.category, now);
     return Scaffold(
-      appBar: AppBar(),
-      body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.l),
-        children: [
-          SizedBox(
-            width: double.infinity,
-            height: 240,
-            child: ProductImage(product: product, size: 240),
+      extendBody: true,
+      extendBodyBehindAppBar: true,
+      appBar: AppBar(
+        leading: Center(
+          child: GlassIconButton(
+            icon: Icons.arrow_back_ios_new,
+            onPressed: () => Navigator.pop(context),
           ),
-          const SizedBox(height: AppSpacing.l),
-          Text(product.name, style: AppTextStyles.screenTitle),
-          const SizedBox(height: AppSpacing.xs),
-          Text(product.weight, style: AppTextStyles.caption),
-          const SizedBox(height: AppSpacing.s),
-          Text(formatPrice(product.price), style: AppTextStyles.price),
-          if (bakeTime != null)
-            Text(
-              'Свежая партия: ${formatPickup(bakeTime, now)}',
-              style: AppTextStyles.caption,
-            ),
-          const SizedBox(height: AppSpacing.m),
-          Text(product.description),
-          const SizedBox(height: AppSpacing.xl),
-          _buildQuantityRow(),
-        ],
-      ),
-      bottomNavigationBar: _buildAddButton(),
-    );
-  }
-
-  Widget _buildQuantityRow() {
-    if (!widget.product.isAvailable) {
-      return const Text('Нет в наличии', style: AppTextStyles.caption);
-    }
-    return Row(
-      children: [
-        const Expanded(child: Text('Количество')),
-        QuantityStepper(
-          quantity: _quantity,
-          onMinus: () => _changeQuantity(-1),
-          onPlus: () => _changeQuantity(1),
-          minusKey: const Key('qty_minus'),
-          plusKey: const Key('qty_plus'),
         ),
-      ],
+      ),
+      body: GlowBackground(
+        glow: const Alignment(0, -0.8),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
+          child: ListView(children: _buildDetails()),
+        ),
+      ),
+      bottomNavigationBar: _buildBottomBar(),
     );
   }
 
-  Widget? _buildAddButton() {
+  List<Widget> _buildDetails() {
+    final product = widget.product;
+    final text = Theme.of(context).textTheme;
+    return [
+      _buildPhoto(),
+      const SizedBox(height: AppSpacing.l),
+      Text(product.name, style: text.headlineSmall),
+      const SizedBox(height: AppSpacing.xs),
+      Text(product.weight, style: text.bodySmall),
+      const SizedBox(height: AppSpacing.s),
+      Text(formatPrice(product.price), style: text.displaySmall),
+      _buildFreshBatch(),
+      const SizedBox(height: AppSpacing.m),
+      Text(product.description, style: text.bodyLarge),
+      const SizedBox(height: AppSpacing.l),
+      if (!product.isAvailable) Text('Нет в наличии', style: text.bodySmall),
+    ];
+  }
+
+  Widget _buildPhoto() {
+    return Card(
+      margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.sheet),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.l),
+        child: SizedBox(
+          width: double.infinity,
+          height: productPhotoHeight,
+          child: ProductImage(
+            product: widget.product,
+            size: productPhotoHeight,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFreshBatch() {
+    final theme = Theme.of(context);
+    final now = widget.store.now;
+    final bakeTime = findNextBakeTime(widget.product.category, now);
+    if (bakeTime == null) {
+      return const SizedBox.shrink();
+    }
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Chip(
+        avatar: Icon(Icons.circle, size: 10, color: theme.colorScheme.tertiary),
+        label: Text('Свежая партия: ${formatPickup(bakeTime, now)}'),
+        labelStyle: theme.textTheme.bodyMedium,
+        padding: EdgeInsets.zero,
+        visualDensity: VisualDensity.compact,
+      ),
+    );
+  }
+
+  Widget? _buildBottomBar() {
     if (!widget.product.isAvailable) {
       return null;
     }
     final total = formatPrice(widget.product.price * _quantity);
     return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.l),
-        child: FilledButton(
-          key: const Key('add_to_cart'),
-          onPressed: _addCartItem,
-          child: Text('В корзину · $total'),
+      minimum: const EdgeInsets.fromLTRB(
+        AppSpacing.l,
+        0,
+        AppSpacing.l,
+        AppSpacing.s,
+      ),
+      child: GlassPanel(
+        padding: const EdgeInsets.all(AppSpacing.s),
+        radius: AppRadius.bar,
+        child: Row(
+          spacing: AppSpacing.s,
+          children: [
+            QuantityStepper(
+              quantity: _quantity,
+              onMinus: () => _changeQuantity(-1),
+              onPlus: () => _changeQuantity(1),
+              minusKey: const Key('qty_minus'),
+              plusKey: const Key('qty_plus'),
+            ),
+            Expanded(
+              child: FilledButton(
+                key: const Key('add_to_cart'),
+                onPressed: _addCartItem,
+                child: Text('В корзину · $total'),
+              ),
+            ),
+          ],
         ),
       ),
     );

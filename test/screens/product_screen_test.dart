@@ -3,6 +3,9 @@ import 'package:korochka/data/bakery_store.dart';
 import 'package:korochka/screens/catalog_screen.dart';
 import 'package:korochka/screens/product_screen.dart';
 import 'package:korochka/theme.dart';
+import 'package:korochka/widgets/glass_icon_button.dart';
+import 'package:korochka/widgets/glass_panel.dart';
+import 'package:korochka/widgets/glow_background.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -92,5 +95,81 @@ void main() {
       ),
     );
     expect(find.textContaining('Свежая партия'), findsNothing);
+  });
+
+  testWidgets('ProductScreen: stepper and button on a glass bar', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: ProductScreen(store: store, product: store.findProduct(5)!),
+      ),
+    );
+    expect(
+      find.ancestor(
+        of: find.byKey(const Key('add_to_cart')),
+        matching: find.byType(GlassPanel),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.ancestor(
+        of: find.byKey(const Key('qty_plus')),
+        matching: find.byType(GlassPanel),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byType(GlowBackground), findsOneWidget);
+  });
+
+  testWidgets('ProductScreen: no quantity label', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: ProductScreen(store: store, product: store.findProduct(5)!),
+      ),
+    );
+    expect(find.text('Количество'), findsNothing);
+    expect(find.text('Круассан классический'), findsOneWidget);
+    expect(find.text('80 г'), findsOneWidget);
+    expect(find.text('120 ₽'), findsOneWidget);
+    expect(find.text('Слоёный круассан на сливочном масле.'), findsOneWidget);
+  });
+
+  testWidgets('ProductScreen: back button closes the screen', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: Scaffold(body: CatalogScreen(store: store)),
+      ),
+    );
+    await tester.tap(find.byKey(const Key('oven_open')));
+    await tester.pumpAndSettle();
+    expect(find.byType(ProductScreen), findsOneWidget);
+    await tester.tap(find.byType(GlassIconButton));
+    await tester.pumpAndSettle();
+    expect(find.byType(ProductScreen), findsNothing);
+  });
+
+  testWidgets('ProductScreen: no overflow at width 320', (tester) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: ProductScreen(store: store, product: store.findProduct(11)!),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Чизкейк классический'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    for (var tap = 0; tap < 19; tap++) {
+      await tester.tap(find.byKey(const Key('qty_plus')));
+    }
+    await tester.pumpAndSettle();
+    expect(find.text('В корзину · 5 200 ₽'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

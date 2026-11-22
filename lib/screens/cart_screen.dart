@@ -5,9 +5,13 @@ import 'package:korochka/models/order.dart';
 import 'package:korochka/screens/checkout_screen.dart';
 import 'package:korochka/theme.dart';
 import 'package:korochka/widgets/app_illustration.dart';
+import 'package:korochka/widgets/glass_panel.dart';
+import 'package:korochka/widgets/glow_background.dart';
 import 'package:korochka/widgets/product_image.dart';
 import 'package:korochka/widgets/quantity_stepper.dart';
 import 'package:material_ui/material_ui.dart';
+
+const double cartPhotoSize = 96;
 
 class CartScreen extends StatelessWidget {
   const CartScreen({
@@ -34,71 +38,91 @@ class CartScreen extends StatelessWidget {
     return ListenableBuilder(
       listenable: store,
       builder: (context, child) {
-        final cart = store.cart;
-        if (cart.isEmpty) {
-          return _buildEmptyCart();
+        if (store.cart.isEmpty) {
+          return GlowBackground(
+            glow: Alignment.center,
+            child: SafeArea(child: _buildEmptyCart(context)),
+          );
         }
-        return Column(
-          children: [
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.all(AppSpacing.l),
-                children: [for (final item in cart) _buildItemCard(item)],
-              ),
-            ),
-            _buildSummary(context),
-          ],
-        );
+        final cart = SafeArea(child: _buildCart(context));
+        if (store.cartHasUnavailable) {
+          return cart;
+        }
+        return GlowBackground(glow: const Alignment(0, 0.7), child: cart);
       },
     );
   }
 
-  Widget _buildEmptyCart() {
-    return const Center(
+  Widget _buildEmptyCart(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          AppIllustration(
-            name: 'empty_cart',
+          const AppIllustration(
+            name: 'glass_bag',
             fallbackIcon: Icons.shopping_bag_outlined,
           ),
-          SizedBox(height: AppSpacing.l),
-          Text('Корзина пуста', style: AppTextStyles.sectionTitle),
-          SizedBox(height: AppSpacing.xs),
+          const SizedBox(height: AppSpacing.l),
+          Text('Корзина пуста', style: text.titleLarge),
+          const SizedBox(height: AppSpacing.xs),
           Text(
             'Загляните в каталог — там свежая выпечка',
-            style: AppTextStyles.caption,
+            style: text.bodySmall,
           ),
         ],
       ),
     );
   }
 
-  Widget _buildItemCard(CartItem item) {
-    return Card.outlined(
-      margin: const EdgeInsets.only(bottom: AppSpacing.s),
+  Widget _buildCart(BuildContext context) {
+    return Column(
+      children: [
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.all(AppSpacing.l),
+            children: [
+              for (final item in store.cart) _buildItemCard(context, item),
+            ],
+          ),
+        ),
+        _buildSummary(context),
+      ],
+    );
+  }
+
+  Widget _buildItemCard(BuildContext context, CartItem item) {
+    return Card(
+      margin: const EdgeInsets.only(bottom: AppSpacing.m),
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.m),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: AppSpacing.m,
           children: [
-            ProductImage(product: item.product, size: 56),
-            const SizedBox(width: AppSpacing.m),
-            Expanded(child: _buildItemDetails(item)),
+            ProductImage(product: item.product, size: cartPhotoSize),
+            Expanded(child: _buildItemDetails(context, item)),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildItemDetails(CartItem item) {
+  Widget _buildItemDetails(BuildContext context, CartItem item) {
+    final theme = Theme.of(context);
     final productId = item.product.id;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(child: Text(item.product.name)),
+            Expanded(
+              child: Text(
+                item.product.name,
+                style: theme.textTheme.titleMedium,
+              ),
+            ),
             IconButton(
               key: Key('cart_remove_$productId'),
               onPressed: () => store.removeCartItem(productId),
@@ -108,12 +132,14 @@ class CartScreen extends StatelessWidget {
         ),
         Text(
           '${formatPrice(item.product.price)} за шт.',
-          style: AppTextStyles.caption,
+          style: theme.textTheme.bodySmall,
         ),
         if (!item.product.isAvailable)
           Text(
             'Нет в наличии — удалите из корзины',
-            style: AppTextStyles.caption.copyWith(color: AppColors.error),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.error,
+            ),
           ),
         const SizedBox(height: AppSpacing.s),
         Wrap(
@@ -127,7 +153,7 @@ class CartScreen extends StatelessWidget {
               minusKey: Key('cart_minus_$productId'),
               plusKey: Key('cart_plus_$productId'),
             ),
-            Text(formatPrice(item.total), style: AppTextStyles.price),
+            Text(formatPrice(item.total), style: theme.textTheme.titleSmall),
           ],
         ),
       ],
@@ -136,23 +162,30 @@ class CartScreen extends StatelessWidget {
 
   Widget _buildSummary(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(AppSpacing.l),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            'Итого: ${formatPrice(store.cartTotal)}',
-            style: AppTextStyles.price,
-          ),
-          const SizedBox(height: AppSpacing.m),
-          FilledButton(
-            key: const Key('checkout_button'),
-            onPressed: store.cartHasUnavailable
-                ? null
-                : () => _openCheckout(context),
-            child: const Text('Оформить заказ'),
-          ),
-        ],
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.l,
+        0,
+        AppSpacing.l,
+        AppSpacing.s,
+      ),
+      child: GlassPanel(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: AppSpacing.m,
+          children: [
+            Text(
+              'Итого: ${formatPrice(store.cartTotal)}',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            FilledButton(
+              key: const Key('checkout_button'),
+              onPressed: store.cartHasUnavailable
+                  ? null
+                  : () => _openCheckout(context),
+              child: const Text('Оформить заказ'),
+            ),
+          ],
+        ),
       ),
     );
   }
