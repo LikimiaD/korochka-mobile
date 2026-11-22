@@ -1,4 +1,6 @@
+import 'package:korochka/data/bake_schedule.dart';
 import 'package:korochka/data/bakery_store.dart';
+import 'package:korochka/format/datetime.dart';
 import 'package:korochka/format/price.dart';
 import 'package:korochka/models/product.dart';
 import 'package:korochka/theme.dart';
@@ -39,6 +41,8 @@ class _ProductScreenState extends State<ProductScreen> {
   @override
   Widget build(BuildContext context) {
     final product = widget.product;
+    final now = widget.store.now;
+    final bakeTime = findNextBakeTime(product.category, now);
     return Scaffold(
       appBar: AppBar(),
       body: ListView(
@@ -55,6 +59,11 @@ class _ProductScreenState extends State<ProductScreen> {
           Text(product.weight, style: AppTextStyles.caption),
           const SizedBox(height: AppSpacing.s),
           Text(formatPrice(product.price), style: AppTextStyles.price),
+          if (bakeTime != null)
+            Text(
+              'Свежая партия: ${formatPickup(bakeTime, now)}',
+              style: AppTextStyles.caption,
+            ),
           const SizedBox(height: AppSpacing.m),
           Text(product.description),
           const SizedBox(height: AppSpacing.xl),

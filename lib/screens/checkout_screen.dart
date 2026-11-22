@@ -1,3 +1,4 @@
+import 'package:korochka/data/bake_schedule.dart';
 import 'package:korochka/data/bakery_store.dart';
 import 'package:korochka/data/pickup_slots.dart';
 import 'package:korochka/format/datetime.dart';
@@ -79,6 +80,14 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           Text('Получатель: ${account.name}, ${account.phone}'),
           const SizedBox(height: AppSpacing.xl),
           _buildSlotField(slots),
+          if (slots.any((slot) => isWarmSlot(slot, store.cart)))
+            const Padding(
+              padding: EdgeInsets.only(top: AppSpacing.xs),
+              child: Text(
+                'Отмечены слоты, когда выпечка только из печи',
+                style: AppTextStyles.caption,
+              ),
+            ),
           const SizedBox(height: AppSpacing.xl),
           const Text('Оплата при получении', style: AppTextStyles.caption),
           const SizedBox(height: AppSpacing.s),
@@ -98,15 +107,23 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     );
   }
 
+  String _formatSlot(DateTime slot) {
+    final label = formatPickup(slot, widget.store.now);
+    if (isWarmSlot(slot, widget.store.cart)) {
+      return '$label · тёплым из печи';
+    }
+    return label;
+  }
+
   Widget _buildSlotField(List<DateTime> slots) {
-    final now = widget.store.now;
     return DropdownButtonFormField<DateTime>(
       key: const Key('slot_field'),
+      isExpanded: true,
       initialValue: _findSelectedSlot(slots),
       decoration: const InputDecoration(labelText: 'Время самовывоза'),
       items: [
         for (final slot in slots)
-          DropdownMenuItem(value: slot, child: Text(formatPickup(slot, now))),
+          DropdownMenuItem(value: slot, child: Text(_formatSlot(slot))),
       ],
       onChanged: (slot) {
         setState(() {

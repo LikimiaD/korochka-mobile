@@ -82,7 +82,7 @@ void main() {
     );
     await tester.tap(find.byKey(const Key('slot_field')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('сегодня, 11:00').last);
+    await tester.tap(find.text('сегодня, 11:00 · тёплым из печи').last);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Наличными'));
     await tester.pumpAndSettle();
@@ -96,5 +96,55 @@ void main() {
     expect(order.pickupTime, DateTime(2026, 11, 16, 11, 0));
     expect(order.paymentMethod, PaymentMethod.cash);
     expect(order.comment, 'Без пакета');
+  });
+
+  testWidgets('CheckoutScreen: warm slots are marked', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: CheckoutScreen(store: store),
+      ),
+    );
+    expect(
+      find.text('Отмечены слоты, когда выпечка только из печи'),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(const Key('slot_field')));
+    await tester.pumpAndSettle();
+    expect(find.text('сегодня, 11:00 · тёплым из печи'), findsWidgets);
+    expect(find.text('сегодня, 12:00 · тёплым из печи'), findsNothing);
+  });
+
+  testWidgets('CheckoutScreen: no overflow at width 320', (tester) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: CheckoutScreen(store: store),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.byKey(const Key('slot_field')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('сегодня, 11:00 · тёплым из печи').last);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('CheckoutScreen: no marks for a cart of drinks', (tester) async {
+    store.removeCartItem(5);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: CheckoutScreen(store: store),
+      ),
+    );
+    expect(
+      find.text('Отмечены слоты, когда выпечка только из печи'),
+      findsNothing,
+    );
   });
 }

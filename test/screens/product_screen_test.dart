@@ -65,4 +65,26 @@ void main() {
     expect(find.byKey(const Key('add_to_cart')), findsNothing);
     expect(find.byKey(const Key('qty_plus')), findsNothing);
   });
+
+  testWidgets('ProductScreen: pastry shows the next fresh batch', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: ProductScreen(store: store, product: store.findProduct(5)!),
+      ),
+    );
+    expect(find.text('Свежая партия: сегодня, 11:00'), findsOneWidget);
+  });
+
+  testWidgets('ProductScreen: drink has no fresh batch line', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: ProductScreen(store: store, product: store.findProduct(12)!),
+      ),
+    );
+    expect(find.textContaining('Свежая партия'), findsNothing);
+  });
 }
