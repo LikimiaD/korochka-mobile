@@ -2,6 +2,7 @@ import 'package:korochka/data/bakery_store.dart';
 import 'package:korochka/models/order.dart';
 import 'package:korochka/screens/order_details_screen.dart';
 import 'package:korochka/theme.dart';
+import 'package:korochka/widgets/app_illustration.dart';
 import 'package:korochka/widgets/order_tile.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -73,7 +74,19 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen> {
 
   Widget _buildOrders(List<Order> orders) {
     if (orders.isEmpty) {
-      return const Center(child: Text('Заказов нет'));
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          spacing: AppSpacing.l,
+          children: [
+            const AppIllustration(
+              name: 'glass_receipt',
+              fallbackIcon: Icons.receipt_long_outlined,
+            ),
+            Text('Заказов нет', style: Theme.of(context).textTheme.titleLarge),
+          ],
+        ),
+      );
     }
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.l),

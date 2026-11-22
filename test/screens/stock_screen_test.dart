@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:korochka/data/bakery_store.dart';
 import 'package:korochka/screens/stock_screen.dart';
 import 'package:korochka/theme.dart';
+import 'package:korochka/widgets/product_image.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -36,8 +37,34 @@ void main() {
         home: Scaffold(body: StockScreen(store: store)),
       ),
     );
-    expect(find.text('Багет французский · 95 ₽'), findsOneWidget);
-    expect(find.text('Чиабатта · 130 ₽'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('stock_switch_1')),
+        matching: find.text('Багет французский'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('stock_switch_1')),
+        matching: find.text('95 ₽'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('stock_switch_3')),
+        matching: find.text('Чиабатта'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('stock_switch_3')),
+        matching: find.text('130 ₽'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('StockScreen: no overflow at width 320', (tester) async {
@@ -52,5 +79,28 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
+    await tester.drag(find.byType(ListView), const Offset(0, -1500));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('StockScreen: photo in every row', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: Scaffold(body: StockScreen(store: store)),
+      ),
+    );
+    final rows = find.byType(SwitchListTile).evaluate().length;
+    expect(rows, greaterThan(0));
+    expect(find.byType(ProductImage), findsNWidgets(rows));
+    expect(tester.getSize(find.byType(ProductImage).first), const Size(40, 40));
+    expect(
+      find.ancestor(
+        of: find.byKey(const Key('stock_switch_1')),
+        matching: find.byType(Card),
+      ),
+      findsOneWidget,
+    );
   });
 }

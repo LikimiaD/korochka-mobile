@@ -1,8 +1,16 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:korochka/data/bakery_store.dart';
 import 'package:korochka/screens/staff_orders_screen.dart';
 import 'package:korochka/theme.dart';
 import 'package:material_ui/material_ui.dart';
+
+class EmptyAssetBundle extends CachingAssetBundle {
+  @override
+  Future<ByteData> load(String key) {
+    return Future.error('Asset $key is missing');
+  }
+}
 
 void main() {
   late BakeryStore store;
@@ -82,6 +90,46 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.text('Завершённые'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('StaffOrdersScreen: receipt icon when the list is empty', (
+    tester,
+  ) async {
+    store.cancelOrder(104, byStaff: true);
+    store.cancelOrder(105, byStaff: true);
+    await tester.pumpWidget(
+      DefaultAssetBundle(
+        bundle: EmptyAssetBundle(),
+        child: MaterialApp(
+          theme: buildAppTheme(),
+          home: Scaffold(body: StaffOrdersScreen(store: store)),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.byIcon(Icons.receipt_long_outlined), findsOneWidget);
+    expect(find.text('Заказов нет'), findsOneWidget);
+  });
+
+  testWidgets('StaffOrdersScreen: empty list at width 320', (tester) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    store.cancelOrder(104, byStaff: true);
+    store.cancelOrder(105, byStaff: true);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: Scaffold(body: StaffOrdersScreen(store: store)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Заказов нет'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

@@ -27,6 +27,10 @@ void main() {
     expect(report.topProducts[3].quantity, 1);
     expect(report.topProducts[4].name, 'Капучино');
     expect(report.topProducts[4].quantity, 1);
+    expect(
+      [for (final product in report.topProducts) product.productId],
+      [5, 9, 1, 2, 12],
+    );
   });
 
   test('buildSalesReport: без заказов всё по нулям', () {

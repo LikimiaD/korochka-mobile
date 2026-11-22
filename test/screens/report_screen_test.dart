@@ -3,6 +3,8 @@ import 'package:korochka/data/bakery_store.dart';
 import 'package:korochka/models/order.dart';
 import 'package:korochka/screens/report_screen.dart';
 import 'package:korochka/theme.dart';
+import 'package:korochka/widgets/glass_panel.dart';
+import 'package:korochka/widgets/product_image.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -87,5 +89,97 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
+    final revenue = tester.widget<Text>(find.text('1 235 ₽'));
+    expect(revenue.style?.fontSize, 40);
+    expect(revenue.style?.fontFamily, 'Unbounded');
+  });
+
+  testWidgets('ReportScreen: tiles on glass', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: Scaffold(body: ReportScreen(store: store)),
+      ),
+    );
+    expect(find.byType(GlassPanel), findsNWidgets(5));
+    expect(
+      find.ancestor(
+        of: find.text('Выручка'),
+        matching: find.byType(GlassPanel),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.ancestor(
+        of: find.text('1 235 ₽'),
+        matching: find.byType(GlassPanel),
+      ),
+      findsOneWidget,
+    );
+    final revenueTile = tester.getSize(
+      find.ancestor(
+        of: find.text('Выручка'),
+        matching: find.byType(GlassPanel),
+      ),
+    );
+    final averageTile = tester.getSize(
+      find.ancestor(
+        of: find.text('Средний чек'),
+        matching: find.byType(GlassPanel),
+      ),
+    );
+    expect(revenueTile.width, greaterThan(averageTile.width));
+    expect(revenueTile.height, averageTile.height);
+    final countTile = tester.getSize(
+      find.ancestor(
+        of: find.text('Заказов'),
+        matching: find.byType(GlassPanel),
+      ),
+    );
+    expect(revenueTile.height, countTile.height);
+  });
+
+  testWidgets('ReportScreen: zero day', (tester) async {
+    store.findOrder(101)!.status = OrderStatus.cancelled;
+    store.findOrder(102)!.status = OrderStatus.cancelled;
+    store.findOrder(103)!.status = OrderStatus.cancelled;
+    store.findOrder(104)!.status = OrderStatus.cancelled;
+    store.findOrder(105)!.status = OrderStatus.cancelled;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: Scaffold(body: ReportScreen(store: store)),
+      ),
+    );
+    expect(find.text('0 ₽'), findsNWidgets(2));
+    expect(find.text('0'), findsNWidgets(2));
+    expect(find.text('5'), findsOneWidget);
+    expect(
+      find.ancestor(
+        of: find.text('Пока нет выданных заказов'),
+        matching: find.byType(Card),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byType(ProductImage), findsNothing);
+  });
+
+  testWidgets('ReportScreen: photo in every top row', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: Scaffold(body: ReportScreen(store: store)),
+      ),
+    );
+    await tester.drag(find.byType(ListView), const Offset(0, -300));
+    await tester.pump();
+    expect(find.byType(ProductImage), findsNWidgets(5));
+    expect(
+      find.ancestor(of: find.text('5. Капучино'), matching: find.byType(Card)),
+      findsOneWidget,
+    );
   });
 }

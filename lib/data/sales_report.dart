@@ -4,8 +4,13 @@ import 'package:material_ui/material_ui.dart';
 const int topProductsLimit = 5;
 
 class TopProduct {
-  const TopProduct({required this.name, required this.quantity});
+  const TopProduct({
+    required this.productId,
+    required this.name,
+    required this.quantity,
+  });
 
+  final int productId;
   final String name;
   final int quantity;
 }
@@ -33,7 +38,7 @@ SalesReport buildSalesReport(List<Order> orders, DateTime day) {
   var completedCount = 0;
   var cancelledCount = 0;
   var revenue = 0;
-  final quantities = <String, int>{};
+  final topProducts = <int, TopProduct>{};
   for (final order in orders) {
     if (!DateUtils.isSameDay(order.createdAt, day)) {
       continue;
@@ -47,8 +52,12 @@ SalesReport buildSalesReport(List<Order> orders, DateTime day) {
       completedCount++;
       revenue += order.total;
       for (final item in order.items) {
-        final quantity = quantities[item.productName] ?? 0;
-        quantities[item.productName] = quantity + item.quantity;
+        final quantity = topProducts[item.productId]?.quantity ?? 0;
+        topProducts[item.productId] = TopProduct(
+          productId: item.productId,
+          name: item.productName,
+          quantity: quantity + item.quantity,
+        );
       }
     }
   }
@@ -62,15 +71,11 @@ SalesReport buildSalesReport(List<Order> orders, DateTime day) {
     cancelledCount: cancelledCount,
     revenue: revenue,
     averageCheck: averageCheck,
-    topProducts: _listTopProducts(quantities),
+    topProducts: _listTopProducts(topProducts.values.toList()),
   );
 }
 
-List<TopProduct> _listTopProducts(Map<String, int> quantities) {
-  final products = <TopProduct>[];
-  for (final entry in quantities.entries) {
-    products.add(TopProduct(name: entry.key, quantity: entry.value));
-  }
+List<TopProduct> _listTopProducts(List<TopProduct> products) {
   products.sort((first, second) {
     if (first.quantity != second.quantity) {
       return second.quantity.compareTo(first.quantity);
