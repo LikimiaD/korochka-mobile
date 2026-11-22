@@ -3,17 +3,19 @@ import 'package:korochka/data/loyalty.dart';
 import 'package:korochka/models/order.dart';
 import 'package:korochka/models/product.dart';
 import 'package:korochka/screens/auth_screen.dart';
+import 'package:korochka/screens/avatar_sheet.dart';
 import 'package:korochka/screens/my_orders_screen.dart';
 import 'package:korochka/screens/order_details_screen.dart';
 import 'package:korochka/screens/product_screen.dart';
+import 'package:korochka/screens/security_screen.dart';
 import 'package:korochka/theme.dart';
 import 'package:korochka/widgets/app_illustration.dart';
-import 'package:korochka/widgets/glass_panel.dart';
 import 'package:korochka/widgets/glow_background.dart';
 import 'package:korochka/widgets/loyalty_card_view.dart';
 import 'package:korochka/widgets/news_card.dart';
 import 'package:korochka/widgets/order_tile.dart';
 import 'package:korochka/widgets/profile_header.dart';
+import 'package:korochka/widgets/profile_menu.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -23,6 +25,14 @@ class ProfileScreen extends StatelessWidget {
 
   void _openScreen(BuildContext context, Widget screen) {
     Navigator.push(context, MaterialPageRoute(builder: (context) => screen));
+  }
+
+  void _openAvatarSheet(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => AvatarSheet(store: store),
+    );
   }
 
   void _logout(BuildContext context) {
@@ -64,7 +74,10 @@ class ProfileScreen extends StatelessWidget {
         barHeight + AppSpacing.l,
       ),
       children: [
-        ProfileHeader(account: account),
+        ProfileHeader(
+          account: account,
+          onEditAvatar: () => _openAvatarSheet(context),
+        ),
         const SizedBox(height: AppSpacing.l),
         LoyaltyCardView(card: buildLoyaltyCard(orders)),
         const SizedBox(height: AppSpacing.s),
@@ -86,19 +99,9 @@ class ProfileScreen extends StatelessWidget {
         const SizedBox(height: AppSpacing.s),
         _buildNews(context),
         const SizedBox(height: AppSpacing.l),
-        GlassPanel(
-          padding: EdgeInsets.zero,
-          child: Material(
-            type: MaterialType.transparency,
-            child: ListTile(
-              key: const Key('logout'),
-              leading: const Icon(Icons.logout),
-              title: const Text('Выйти'),
-              iconColor: Theme.of(context).colorScheme.error,
-              textColor: Theme.of(context).colorScheme.error,
-              onTap: () => _logout(context),
-            ),
-          ),
+        ProfileMenu(
+          onSecurity: () => _openScreen(context, SecurityScreen(store: store)),
+          onLogout: () => _logout(context),
         ),
       ],
     );

@@ -12,6 +12,15 @@ void main() {
     expect(scheme.onSurfaceVariant, const Color(0xFF7A776F));
   });
 
+  test('buildAppTheme: bottom sheet has the background color', () {
+    final theme = buildAppTheme();
+    expect(theme.bottomSheetTheme.backgroundColor, theme.colorScheme.surface);
+    expect(
+      theme.bottomSheetTheme.backgroundColor,
+      isNot(theme.colorScheme.surfaceContainerLowest),
+    );
+  });
+
   test('buildAppTheme: text styles', () {
     final text = buildAppTheme().textTheme;
     expect(text.headlineMedium!.fontFamily, 'Unbounded');

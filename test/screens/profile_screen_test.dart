@@ -1,12 +1,16 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:korochka/data/bakery_store.dart';
+import 'package:korochka/models/account.dart';
 import 'package:korochka/models/order.dart';
 import 'package:korochka/screens/auth_screen.dart';
+import 'package:korochka/screens/avatar_sheet.dart';
 import 'package:korochka/screens/my_orders_screen.dart';
 import 'package:korochka/screens/product_screen.dart';
 import 'package:korochka/screens/profile_screen.dart';
+import 'package:korochka/screens/security_screen.dart';
 import 'package:korochka/theme.dart';
+import 'package:korochka/widgets/avatar_view.dart';
 import 'package:korochka/widgets/order_tracker.dart';
 import 'package:korochka/widgets/profile_header.dart';
 import 'package:material_ui/material_ui.dart';
@@ -65,11 +69,56 @@ void main() {
     expect(
       find.descendant(
         of: find.byType(ProfileHeader),
-        matching: find.byIcon(Icons.bakery_dining),
+        matching: find.byIcon(Icons.person),
       ),
       findsOneWidget,
     );
     expect(find.byIcon(Icons.receipt_long_outlined), findsOneWidget);
+  });
+
+  testWidgets('ProfileScreen: avatar sheet', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: Scaffold(body: ProfileScreen(store: store)),
+      ),
+    );
+    final header = find.byType(ProfileHeader);
+    final avatar = find.descendant(
+      of: header,
+      matching: find.byType(AvatarView),
+    );
+    expect(tester.widget<AvatarView>(avatar).avatar, Avatar.croissant);
+
+    await tester.tap(find.byKey(const Key('edit_avatar')));
+    await tester.pumpAndSettle();
+    expect(find.byType(AvatarSheet), findsOneWidget);
+    expect(find.text('Аватар'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('avatar_cup')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Готово'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AvatarSheet), findsNothing);
+    expect(tester.widget<AvatarView>(avatar).avatar, Avatar.cup);
+  });
+
+  testWidgets('ProfileScreen: security row', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: Scaffold(body: ProfileScreen(store: store)),
+      ),
+    );
+    await tester.drag(find.byType(ListView), const Offset(0, -2000));
+    await tester.pumpAndSettle();
+    expect(find.text('Безопасность'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('open_security')));
+    await tester.pumpAndSettle();
+    expect(find.byType(SecurityScreen), findsOneWidget);
+    await tester.tap(find.byTooltip('Назад'));
+    await tester.pumpAndSettle();
+    expect(find.byType(SecurityScreen), findsNothing);
   });
 
   testWidgets('ProfileScreen: newest order with a tracker', (tester) async {

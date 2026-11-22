@@ -87,6 +87,33 @@ class BakeryStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  void setAvatar(Avatar avatar) {
+    final account = _currentAccount;
+    if (account == null) {
+      return;
+    }
+    account.avatar = avatar;
+    notifyListeners();
+  }
+
+  bool checkPassword(String password) {
+    final account = _currentAccount;
+    return account != null && account.password == password;
+  }
+
+  bool changePassword({required String current, required String next}) {
+    final account = _currentAccount;
+    if (account == null || !checkPassword(current)) {
+      return false;
+    }
+    if (!isValidPassword(next)) {
+      return false;
+    }
+    account.password = next;
+    notifyListeners();
+    return true;
+  }
+
   Product? findProduct(int id) {
     return _products.where((product) => product.id == id).firstOrNull;
   }

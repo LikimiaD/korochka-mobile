@@ -1,26 +1,43 @@
 import 'package:korochka/models/account.dart';
 import 'package:korochka/theme.dart';
-import 'package:korochka/widgets/app_illustration.dart';
+import 'package:korochka/widgets/avatar_view.dart';
+import 'package:korochka/widgets/glass_icon_button.dart';
 import 'package:material_ui/material_ui.dart';
 
+const double profileAvatarSize = 72;
+
 class ProfileHeader extends StatelessWidget {
-  const ProfileHeader({super.key, required this.account});
+  const ProfileHeader({
+    super.key,
+    required this.account,
+    required this.onEditAvatar,
+  });
 
   final Account account;
+  final VoidCallback onEditAvatar;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final text = Theme.of(context).textTheme;
     return Row(
       spacing: AppSpacing.m,
       children: [
-        CircleAvatar(
-          radius: 36,
-          backgroundColor: theme.colorScheme.surfaceContainerLowest,
-          child: const AppIllustration(
-            name: 'glass_croissant',
-            fallbackIcon: Icons.bakery_dining,
-            size: 56,
+        SizedBox(
+          width: profileAvatarSize + AppSpacing.m,
+          height: profileAvatarSize + AppSpacing.m,
+          child: Stack(
+            children: [
+              AvatarView(avatar: account.avatar, size: profileAvatarSize),
+              Align(
+                alignment: Alignment.bottomRight,
+                child: GlassIconButton(
+                  key: const Key('edit_avatar'),
+                  icon: Icons.edit_outlined,
+                  tooltip: 'Изменить аватар',
+                  onPressed: onEditAvatar,
+                ),
+              ),
+            ],
           ),
         ),
         Expanded(
@@ -29,11 +46,11 @@ class ProfileHeader extends StatelessWidget {
             children: [
               Text(
                 account.name,
-                style: theme.textTheme.headlineMedium,
+                style: text.headlineMedium,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
-              Text(account.phone, style: theme.textTheme.bodySmall),
+              Text(account.phone, style: text.bodySmall),
             ],
           ),
         ),
