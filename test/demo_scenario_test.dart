@@ -18,9 +18,12 @@ void main() {
     await tester.tap(find.byKey(const Key('auth_submit')));
     await tester.pumpAndSettle();
 
+    expect(find.byKey(const Key('oven_card')), findsOneWidget);
     await tester.tap(find.text('Выпечка'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Круассан классический'));
+    await tester.drag(find.byType(ListView), const Offset(0, -300));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('product_5')));
     await tester.pumpAndSettle();
     await tester.ensureVisible(
       find.byKey(const Key('qty_plus'), skipOffstage: false),

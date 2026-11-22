@@ -33,6 +33,7 @@ class AppRadius {
   static const double sheet = 32;
   static const double field = 18;
   static const double bar = 40;
+  static const double photo = 16;
 }
 
 const double glassOpacity = 0.55;

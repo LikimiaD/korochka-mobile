@@ -1,7 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:korochka/data/bakery_store.dart';
 import 'package:korochka/screens/catalog_screen.dart';
+import 'package:korochka/screens/product_screen.dart';
 import 'package:korochka/theme.dart';
+import 'package:korochka/widgets/product_plate.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -37,6 +39,8 @@ void main() {
         home: Scaffold(body: CatalogScreen(store: store)),
       ),
     );
+    await tester.ensureVisible(find.byKey(const Key('add_1')));
+    await tester.pump();
     await tester.tap(find.byKey(const Key('add_1')));
     await tester.pumpAndSettle();
     expect(store.getCartQuantity(1), 1);
@@ -54,5 +58,78 @@ void main() {
     expect(find.text('Чиабатта'), findsOneWidget);
     expect(find.text('Нет в наличии'), findsOneWidget);
     expect(find.byKey(const Key('add_3')), findsNothing);
+  });
+
+  testWidgets('CatalogScreen: open until closing', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: Scaffold(body: CatalogScreen(store: store)),
+      ),
+    );
+    expect(find.text('Корочка'), findsOneWidget);
+    expect(find.text('Открыто до 20:00'), findsOneWidget);
+  });
+
+  testWidgets('CatalogScreen: closed in the evening', (tester) async {
+    final evening = BakeryStore(now: DateTime(2026, 11, 16, 21, 0));
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: Scaffold(body: CatalogScreen(store: evening)),
+      ),
+    );
+    expect(find.text('Откроемся в 8:00'), findsOneWidget);
+    expect(find.text('Открыто до 20:00'), findsNothing);
+    expect(find.text('11:00:00'), findsOneWidget);
+  });
+
+  testWidgets('CatalogScreen: products in a grid', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: Scaffold(body: CatalogScreen(store: store)),
+      ),
+    );
+    expect(find.byType(GridView), findsOneWidget);
+    expect(find.byKey(const Key('oven_card')), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(GridView),
+        matching: find.byType(ProductPlate),
+      ),
+      findsNWidgets(14),
+    );
+  });
+
+  testWidgets('CatalogScreen: oven button opens the product', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: Scaffold(body: CatalogScreen(store: store)),
+      ),
+    );
+    await tester.tap(find.byKey(const Key('oven_open')));
+    await tester.pumpAndSettle();
+    expect(find.byType(ProductScreen), findsOneWidget);
+    expect(find.text('В корзину · 120 ₽'), findsOneWidget);
+  });
+
+  testWidgets('CatalogScreen: no overflow at width 320', (tester) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final evening = BakeryStore(now: DateTime(2026, 11, 16, 21, 0));
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: Scaffold(body: CatalogScreen(store: evening)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await tester.drag(find.byType(ListView), const Offset(0, -1500));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
   });
 }

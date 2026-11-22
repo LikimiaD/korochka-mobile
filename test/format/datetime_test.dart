@@ -24,4 +24,16 @@ void main() {
     final now = DateTime(2026, 11, 30, 19, 45);
     expect(formatPickup(DateTime(2026, 12, 1, 8, 0), now), 'завтра, 08:00');
   });
+
+  test('formatCountdown', () {
+    expect(formatCountdown(const Duration(minutes: 12, seconds: 40)), '12:40');
+    expect(formatCountdown(const Duration(minutes: 59, seconds: 59)), '59:59');
+    expect(formatCountdown(const Duration(hours: 1)), '1:00:00');
+    expect(
+      formatCountdown(const Duration(hours: 2, minutes: 5, seconds: 9)),
+      '2:05:09',
+    );
+    expect(formatCountdown(Duration.zero), '00:00');
+    expect(formatCountdown(const Duration(seconds: -5)), '00:00');
+  });
 }

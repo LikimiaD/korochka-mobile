@@ -23,3 +23,15 @@ String formatPickup(DateTime pickupTime, DateTime now) {
   }
   return '${formatDate(pickupTime)}, $time';
 }
+
+String formatCountdown(Duration left) {
+  if (left.isNegative) {
+    return '00:00';
+  }
+  final minutes = left.inMinutes.remainder(60).toString().padLeft(2, '0');
+  final seconds = left.inSeconds.remainder(60).toString().padLeft(2, '0');
+  if (left.inHours == 0) {
+    return '$minutes:$seconds';
+  }
+  return '${left.inHours}:$minutes:$seconds';
+}

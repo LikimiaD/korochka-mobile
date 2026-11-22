@@ -30,6 +30,23 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.byType(Image), findsOneWidget);
     expect(find.byIcon(Icons.bakery_dining), findsNothing);
+    expect(tester.widget<Image>(find.byType(Image)).color, isNull);
+  });
+
+  testWidgets('ProductImage: grey photo when the product is out of stock', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: ProductImage(product: store.findProduct(3)!, size: 72),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    final image = tester.widget<Image>(find.byType(Image));
+    expect(image.color, Colors.grey);
+    expect(image.colorBlendMode, BlendMode.saturation);
   });
 
   testWidgets('ProductImage: photo is not cropped in a wide box', (

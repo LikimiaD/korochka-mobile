@@ -3,6 +3,7 @@ import 'package:korochka/data/bakery_store.dart';
 import 'package:korochka/models/order.dart';
 import 'package:korochka/screens/customer_home.dart';
 import 'package:korochka/screens/order_details_screen.dart';
+import 'package:korochka/screens/product_screen.dart';
 import 'package:korochka/theme.dart';
 import 'package:korochka/widgets/glass_panel.dart';
 import 'package:material_ui/material_ui.dart';
@@ -28,6 +29,8 @@ void main() {
         home: CustomerHome(store: store),
       ),
     );
+    await tester.drag(find.byType(ListView), const Offset(0, -300));
+    await tester.pump();
     await tester.tap(find.byKey(const Key('add_1')));
     await tester.pumpAndSettle();
     expect(store.getCartQuantity(1), 1);
@@ -44,10 +47,7 @@ void main() {
         home: CustomerHome(store: store),
       ),
     );
-    expect(
-      find.descendant(of: find.byType(AppBar), matching: find.text('Корочка')),
-      findsOneWidget,
-    );
+    expect(find.text('Корочка'), findsOneWidget);
     await tester.tap(find.text('Заказы'));
     await tester.pumpAndSettle();
     expect(
@@ -128,8 +128,11 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    await tester.tap(find.text('Багет французский'));
+    await tester.drag(find.byType(ListView), const Offset(0, -400));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('product_1')));
     await tester.pumpAndSettle();
+    expect(find.byType(ProductScreen), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

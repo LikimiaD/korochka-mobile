@@ -47,7 +47,7 @@ class _CustomerHomeState extends State<CustomerHome> {
 
   @override
   Widget build(BuildContext context) {
-    const titles = ['Корочка', 'Корзина', 'Мои заказы'];
+    const titles = ['', 'Корзина', 'Мои заказы'];
     const glows = [Alignment(0, -0.7), Alignment(0, 0.7), Alignment(0, -0.7)];
     return Scaffold(
       extendBody: true,
@@ -65,7 +65,7 @@ class _CustomerHomeState extends State<CustomerHome> {
       ),
       body: GlowBackground(
         glow: glows[_tabIndex],
-        child: SafeArea(child: _buildBody()),
+        child: SafeArea(bottom: _tabIndex != 0, child: _buildBody()),
       ),
       bottomNavigationBar: ListenableBuilder(
         listenable: widget.store,

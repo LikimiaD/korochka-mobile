@@ -41,3 +41,37 @@ bool isWarmSlot(DateTime slot, List<CartItem> cart) {
   }
   return false;
 }
+
+class NextBake {
+  const NextBake({required this.product, required this.time});
+
+  final Product product;
+  final DateTime time;
+}
+
+NextBake? findNextBake(List<Product> products, DateTime now) {
+  NextBake? nearest;
+  for (final category in [ProductCategory.pastry, ProductCategory.bread]) {
+    final time = findNextBakeTime(category, now);
+    final product = _findAvailableProduct(products, category);
+    if (time == null || product == null) {
+      continue;
+    }
+    if (nearest == null || time.isBefore(nearest.time)) {
+      nearest = NextBake(product: product, time: time);
+    }
+  }
+  return nearest;
+}
+
+Product? _findAvailableProduct(
+  List<Product> products,
+  ProductCategory category,
+) {
+  for (final product in products) {
+    if (product.category == category && product.isAvailable) {
+      return product;
+    }
+  }
+  return null;
+}

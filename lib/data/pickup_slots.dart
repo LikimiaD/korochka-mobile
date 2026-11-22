@@ -25,3 +25,7 @@ List<DateTime> _listDaySlots(DateTime day, DateTime earliest) {
   }
   return slots;
 }
+
+bool isBakeryOpen(DateTime now) {
+  return now.hour >= openingHour && now.hour < closingHour;
+}

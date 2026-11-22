@@ -36,4 +36,11 @@ void main() {
     final slots = listPickupSlots(DateTime(2026, 11, 30, 21, 0));
     expect(slots.first, DateTime(2026, 12, 1, 8, 0));
   });
+
+  test('isBakeryOpen', () {
+    expect(isBakeryOpen(DateTime(2026, 11, 16, 7, 59)), isFalse);
+    expect(isBakeryOpen(DateTime(2026, 11, 16, 8, 0)), isTrue);
+    expect(isBakeryOpen(DateTime(2026, 11, 16, 19, 59)), isTrue);
+    expect(isBakeryOpen(DateTime(2026, 11, 16, 20, 0)), isFalse);
+  });
 }

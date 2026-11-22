@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:korochka/data/bake_schedule.dart';
 import 'package:korochka/data/bakery_store.dart';
+import 'package:korochka/data/seed_products.dart';
 import 'package:korochka/models/cart_item.dart';
 import 'package:korochka/models/product.dart';
 
@@ -75,5 +76,54 @@ void main() {
     ];
     expect(isWarmSlot(DateTime(2026, 11, 16, 12, 0), cart), isTrue);
     expect(isWarmSlot(DateTime(2026, 11, 16, 11, 0), cart), isFalse);
+  });
+
+  test('findNextBake: pastry is nearest', () {
+    final bake = findNextBake(seedProducts(), DateTime(2026, 11, 16, 10, 0))!;
+    expect(bake.product.id, 5);
+    expect(bake.time, DateTime(2026, 11, 16, 11, 0));
+  });
+
+  test('findNextBake: bread is nearest', () {
+    final bake = findNextBake(seedProducts(), DateTime(2026, 11, 16, 11, 30))!;
+    expect(bake.product.id, 1);
+    expect(bake.time, DateTime(2026, 11, 16, 12, 0));
+  });
+
+  test('findNextBake: pastry wins a tie', () {
+    final bake = findNextBake(seedProducts(), DateTime(2026, 11, 16, 7, 0))!;
+    expect(bake.product.id, 5);
+    expect(bake.time, DateTime(2026, 11, 16, 8, 0));
+  });
+
+  test('findNextBake: tomorrow after the last batch', () {
+    final bake = findNextBake(seedProducts(), DateTime(2026, 11, 16, 17, 30))!;
+    expect(bake.product.id, 5);
+    expect(bake.time, DateTime(2026, 11, 17, 8, 0));
+  });
+
+  test('findNextBake: other category when nothing is available', () {
+    final products = seedProducts();
+    for (final product in products) {
+      if (product.category == ProductCategory.pastry) {
+        product.isAvailable = false;
+      }
+    }
+    final bake = findNextBake(products, DateTime(2026, 11, 16, 10, 0))!;
+    expect(bake.product.id, 1);
+    expect(bake.time, DateTime(2026, 11, 16, 12, 0));
+  });
+
+  test('findNextBake: null when nothing is available', () {
+    final products = seedProducts();
+    for (final product in products) {
+      if (product.category == ProductCategory.pastry) {
+        product.isAvailable = false;
+      }
+      if (product.category == ProductCategory.bread) {
+        product.isAvailable = false;
+      }
+    }
+    expect(findNextBake(products, DateTime(2026, 11, 16, 10, 0)), isNull);
   });
 }
