@@ -1,10 +1,14 @@
+import 'package:korochka/data/bakery_store.dart';
+import 'package:korochka/screens/auth_screen.dart';
 import 'package:korochka/theme.dart';
 import 'package:material_ui/material_ui.dart';
 
-void main() => runApp(const KorochkaApp());
+void main() => runApp(KorochkaApp(store: BakeryStore()));
 
 class KorochkaApp extends StatelessWidget {
-  const KorochkaApp({super.key});
+  const KorochkaApp({super.key, required this.store});
+
+  final BakeryStore store;
 
   @override
   Widget build(BuildContext context) {
@@ -12,7 +16,7 @@ class KorochkaApp extends StatelessWidget {
       title: 'Корочка',
       theme: buildAppTheme(),
       debugShowCheckedModeBanner: false,
-      home: const Scaffold(body: Center(child: Text('Корочка'))),
+      home: AuthScreen(store: store),
     );
   }
 }

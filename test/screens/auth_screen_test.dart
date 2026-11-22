@@ -1,0 +1,118 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:korochka/data/bakery_store.dart';
+import 'package:korochka/main.dart';
+import 'package:material_ui/material_ui.dart';
+
+void main() {
+  late BakeryStore store;
+
+  setUp(() {
+    store = BakeryStore(now: DateTime(2026, 11, 16, 10, 0));
+  });
+
+  testWidgets('AuthScreen: по умолчанию вход без поля имени', (tester) async {
+    await tester.pumpWidget(KorochkaApp(store: store));
+    expect(find.text('Войти'), findsOneWidget);
+    expect(find.byKey(const Key('name_field')), findsNothing);
+  });
+
+  testWidgets('AuthScreen: регистрация ведёт в каталог', (tester) async {
+    await tester.pumpWidget(KorochkaApp(store: store));
+    await tester.tap(find.text('Регистрация'));
+    await tester.pumpAndSettle();
+    expect(find.text('Зарегистрироваться'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('name_field')), 'Лики');
+    await tester.enterText(
+      find.byKey(const Key('phone_field')),
+      '8 900 123-45-67',
+    );
+    await tester.enterText(find.byKey(const Key('password_field')), '1234');
+    await tester.ensureVisible(find.byKey(const Key('auth_submit')));
+    await tester.tap(find.byKey(const Key('auth_submit')));
+    await tester.pumpAndSettle();
+    expect(store.currentAccount!.phone, '+79001234567');
+    expect(find.text('Багет французский'), findsOneWidget);
+    expect(find.byKey(const Key('auth_submit')), findsNothing);
+  });
+
+  testWidgets('AuthScreen: пустая регистрация показывает три ошибки', (
+    tester,
+  ) async {
+    await tester.pumpWidget(KorochkaApp(store: store));
+    await tester.tap(find.text('Регистрация'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('auth_submit')));
+    await tester.tap(find.byKey(const Key('auth_submit')));
+    await tester.pumpAndSettle();
+    expect(find.text('Введите имя (минимум 2 буквы)'), findsOneWidget);
+    expect(
+      find.text('Введите телефон в формате +7 900 123-45-67'),
+      findsOneWidget,
+    );
+    expect(find.text('Пароль — минимум 4 символа'), findsOneWidget);
+    expect(store.currentAccount, isNull);
+  });
+
+  testWidgets('AuthScreen: занятый телефон не регистрируется', (tester) async {
+    store.registerAccount(
+      name: 'Лики',
+      phone: '89001234567',
+      password: '1234',
+    );
+    store.logoutAccount();
+    await tester.pumpWidget(KorochkaApp(store: store));
+    await tester.tap(find.text('Регистрация'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('name_field')), 'Другой');
+    await tester.enterText(
+      find.byKey(const Key('phone_field')),
+      '+7 900 123 45 67',
+    );
+    await tester.enterText(find.byKey(const Key('password_field')), '5678');
+    await tester.ensureVisible(find.byKey(const Key('auth_submit')));
+    await tester.tap(find.byKey(const Key('auth_submit')));
+    await tester.pumpAndSettle();
+    expect(find.text('Этот телефон уже зарегистрирован'), findsOneWidget);
+    expect(store.currentAccount, isNull);
+  });
+
+  testWidgets('AuthScreen: вход с неверным паролем показывает ошибку', (
+    tester,
+  ) async {
+    store.registerAccount(
+      name: 'Лики',
+      phone: '89001234567',
+      password: '1234',
+    );
+    store.logoutAccount();
+    await tester.pumpWidget(KorochkaApp(store: store));
+    await tester.enterText(find.byKey(const Key('phone_field')), '89001234567');
+    await tester.enterText(find.byKey(const Key('password_field')), '0000');
+    await tester.ensureVisible(find.byKey(const Key('auth_submit')));
+    await tester.tap(find.byKey(const Key('auth_submit')));
+    await tester.pumpAndSettle();
+    expect(find.text('Неверный телефон или пароль'), findsOneWidget);
+    expect(store.currentAccount, isNull);
+  });
+
+  testWidgets('AuthScreen: вход и выход', (tester) async {
+    store.registerAccount(
+      name: 'Лики',
+      phone: '89001234567',
+      password: '1234',
+    );
+    store.logoutAccount();
+    await tester.pumpWidget(KorochkaApp(store: store));
+    await tester.enterText(find.byKey(const Key('phone_field')), '89001234567');
+    await tester.enterText(find.byKey(const Key('password_field')), '1234');
+    await tester.ensureVisible(find.byKey(const Key('auth_submit')));
+    await tester.tap(find.byKey(const Key('auth_submit')));
+    await tester.pumpAndSettle();
+    expect(find.text('Багет французский'), findsOneWidget);
+    await tester.tap(find.byTooltip('Выйти'));
+    await tester.pumpAndSettle();
+    expect(store.currentAccount, isNull);
+    expect(find.byKey(const Key('auth_submit')), findsOneWidget);
+    expect(find.text('Багет французский'), findsNothing);
+  });
+}

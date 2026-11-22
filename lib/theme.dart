@@ -25,6 +25,20 @@ class AppSpacing {
   static const double xl = 24;
 }
 
+class AppTextStyles {
+  static const screenTitle = TextStyle(
+    fontSize: 22,
+    fontWeight: FontWeight.w700,
+  );
+  static const body = TextStyle(fontSize: 16);
+  static const caption = TextStyle(fontSize: 13, color: AppColors.textMuted);
+  static const price = TextStyle(
+    fontSize: 16,
+    fontWeight: FontWeight.w700,
+    color: AppColors.primary,
+  );
+}
+
 ThemeData buildAppTheme() {
   const buttonShape = RoundedRectangleBorder(
     borderRadius: BorderRadius.all(Radius.circular(10)),
@@ -41,10 +55,22 @@ ThemeData buildAppTheme() {
       outline: AppColors.outline,
       outlineVariant: AppColors.outline,
       error: AppColors.error,
+      onErrorContainer: AppColors.error,
     ),
     scaffoldBackgroundColor: AppColors.background,
+    textTheme: const TextTheme(
+      titleLarge: AppTextStyles.screenTitle,
+      bodyMedium: AppTextStyles.body,
+    ),
+    inputDecorationTheme: const InputDecorationThemeData(
+      border: OutlineInputBorder(),
+      floatingLabelBehavior: FloatingLabelBehavior.always,
+    ),
     filledButtonTheme: FilledButtonThemeData(
-      style: FilledButton.styleFrom(shape: buttonShape),
+      style: FilledButton.styleFrom(
+        shape: buttonShape,
+        minimumSize: const Size.fromHeight(52),
+      ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(shape: buttonShape),
