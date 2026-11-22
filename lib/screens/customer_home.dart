@@ -2,6 +2,7 @@ import 'package:korochka/data/bakery_store.dart';
 import 'package:korochka/screens/auth_screen.dart';
 import 'package:korochka/screens/cart_screen.dart';
 import 'package:korochka/screens/catalog_screen.dart';
+import 'package:korochka/screens/my_orders_screen.dart';
 import 'package:korochka/theme.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -62,7 +63,7 @@ class _CustomerHomeState extends State<CustomerHome> {
         },
       );
     }
-    return const Center(child: Text('Скоро'));
+    return MyOrdersScreen(store: widget.store);
   }
 
   Widget _buildNavigationBar() {

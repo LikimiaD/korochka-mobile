@@ -77,7 +77,10 @@ ThemeData buildAppTheme() {
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
-      style: OutlinedButton.styleFrom(shape: buttonShape),
+      style: OutlinedButton.styleFrom(
+        shape: buttonShape,
+        minimumSize: const Size.fromHeight(52),
+      ),
     ),
   );
 }
