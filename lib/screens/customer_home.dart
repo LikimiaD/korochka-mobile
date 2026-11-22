@@ -75,6 +75,7 @@ class _CustomerHomeState extends State<CustomerHome> {
         NavigationBar(
           selectedIndex: _tabIndex,
           onDestinationSelected: (index) {
+            ScaffoldMessenger.of(context).hideCurrentSnackBar();
             setState(() {
               _tabIndex = index;
             });

@@ -3,6 +3,7 @@ import 'package:korochka/data/loyalty.dart';
 import 'package:korochka/models/order.dart';
 import 'package:korochka/screens/order_details_screen.dart';
 import 'package:korochka/theme.dart';
+import 'package:korochka/widgets/app_illustration.dart';
 import 'package:korochka/widgets/loyalty_card_view.dart';
 import 'package:korochka/widgets/order_tile.dart';
 import 'package:material_ui/material_ui.dart';
@@ -54,10 +55,9 @@ class MyOrdersScreen extends StatelessWidget {
       padding: EdgeInsets.only(top: AppSpacing.xl),
       child: Column(
         children: [
-          Icon(
-            Icons.receipt_long_outlined,
-            size: 64,
-            color: AppColors.textMuted,
+          AppIllustration(
+            name: 'empty_orders',
+            fallbackIcon: Icons.receipt_long_outlined,
           ),
           SizedBox(height: AppSpacing.l),
           Text('У вас пока нет заказов', style: AppTextStyles.sectionTitle),

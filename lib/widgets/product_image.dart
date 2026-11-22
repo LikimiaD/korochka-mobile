@@ -13,15 +13,22 @@ class ProductImage extends StatelessWidget {
     return Container(
       width: size,
       height: size,
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: AppColors.surface,
         border: Border.all(color: AppColors.outline),
         borderRadius: BorderRadius.circular(10),
       ),
-      child: Icon(
-        _findCategoryIcon(),
-        size: size / 2,
-        color: AppColors.textMuted,
+      child: Image.asset(
+        'assets/images/product_${product.id}.jpg',
+        fit: BoxFit.contain,
+        errorBuilder: (context, error, stackTrace) {
+          return Icon(
+            _findCategoryIcon(),
+            size: size / 2,
+            color: AppColors.textMuted,
+          );
+        },
       ),
     );
   }

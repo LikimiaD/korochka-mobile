@@ -1,19 +1,33 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:korochka/data/loyalty.dart';
 import 'package:korochka/theme.dart';
 import 'package:korochka/widgets/loyalty_card_view.dart';
 import 'package:material_ui/material_ui.dart';
 
+class EmptyAssetBundle extends CachingAssetBundle {
+  @override
+  Future<ByteData> load(String key) {
+    return Future.error('Asset $key is missing');
+  }
+}
+
 void main() {
   testWidgets('LoyaltyCardView: counter, stamps and message', (tester) async {
     await tester.pumpWidget(
-      MaterialApp(
-        theme: buildAppTheme(),
-        home: const Scaffold(
-          body: LoyaltyCardView(card: LoyaltyCard(stamps: 3, giftReady: false)),
+      DefaultAssetBundle(
+        bundle: EmptyAssetBundle(),
+        child: MaterialApp(
+          theme: buildAppTheme(),
+          home: const Scaffold(
+            body: LoyaltyCardView(
+              card: LoyaltyCard(stamps: 3, giftReady: false),
+            ),
+          ),
         ),
       ),
     );
+    await tester.pumpAndSettle();
     expect(find.byKey(const Key('loyalty_card')), findsOneWidget);
     expect(find.text('Карта гостя'), findsOneWidget);
     expect(find.text('3 / 6'), findsOneWidget);
@@ -23,13 +37,19 @@ void main() {
 
   testWidgets('LoyaltyCardView: full card', (tester) async {
     await tester.pumpWidget(
-      MaterialApp(
-        theme: buildAppTheme(),
-        home: const Scaffold(
-          body: LoyaltyCardView(card: LoyaltyCard(stamps: 6, giftReady: true)),
+      DefaultAssetBundle(
+        bundle: EmptyAssetBundle(),
+        child: MaterialApp(
+          theme: buildAppTheme(),
+          home: const Scaffold(
+            body: LoyaltyCardView(
+              card: LoyaltyCard(stamps: 6, giftReady: true),
+            ),
+          ),
         ),
       ),
     );
+    await tester.pumpAndSettle();
     expect(find.text('6 / 6'), findsOneWidget);
     expect(find.byIcon(Icons.bakery_dining), findsNWidgets(6));
     expect(
@@ -38,6 +58,23 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('LoyaltyCardView: stamp pictures when the file exists', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: const Scaffold(
+          body: LoyaltyCardView(card: LoyaltyCard(stamps: 3, giftReady: false)),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.byType(Image), findsNWidgets(3));
+    expect(find.byIcon(Icons.bakery_dining), findsNothing);
   });
 
   testWidgets('LoyaltyCardView: no overflow at width 320', (tester) async {

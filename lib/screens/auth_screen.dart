@@ -3,6 +3,7 @@ import 'package:korochka/data/validation.dart';
 import 'package:korochka/screens/customer_home.dart';
 import 'package:korochka/screens/staff_home.dart';
 import 'package:korochka/theme.dart';
+import 'package:korochka/widgets/app_logo.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AuthScreen extends StatefulWidget {
@@ -108,16 +109,7 @@ class _AuthScreenState extends State<AuthScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const SizedBox(height: AppSpacing.xl),
-              const Icon(
-                Icons.bakery_dining,
-                size: 64,
-                color: AppColors.textMuted,
-              ),
-              const Text(
-                'Корочка',
-                textAlign: TextAlign.center,
-                style: AppTextStyles.screenTitle,
-              ),
+              const AppLogo(),
               const SizedBox(height: AppSpacing.xl),
               _buildModeSwitch(),
               const SizedBox(height: AppSpacing.xl),

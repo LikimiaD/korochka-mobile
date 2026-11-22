@@ -4,6 +4,7 @@ import 'package:korochka/models/cart_item.dart';
 import 'package:korochka/models/order.dart';
 import 'package:korochka/screens/checkout_screen.dart';
 import 'package:korochka/theme.dart';
+import 'package:korochka/widgets/app_illustration.dart';
 import 'package:korochka/widgets/product_image.dart';
 import 'package:korochka/widgets/quantity_stepper.dart';
 import 'package:material_ui/material_ui.dart';
@@ -57,10 +58,9 @@ class CartScreen extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            Icons.shopping_bag_outlined,
-            size: 64,
-            color: AppColors.textMuted,
+          AppIllustration(
+            name: 'empty_cart',
+            fallbackIcon: Icons.shopping_bag_outlined,
           ),
           SizedBox(height: AppSpacing.l),
           Text('Корзина пуста', style: AppTextStyles.sectionTitle),

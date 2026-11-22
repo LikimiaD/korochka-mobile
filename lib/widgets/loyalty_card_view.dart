@@ -45,7 +45,18 @@ class LoyaltyCardView extends StatelessWidget {
 
   Widget _buildPlace(bool isStamped) {
     if (isStamped) {
-      return const Icon(Icons.bakery_dining, size: 40, color: AppColors.accent);
+      return Image.asset(
+        'assets/images/stamp.png',
+        width: 40,
+        height: 40,
+        errorBuilder: (context, error, stackTrace) {
+          return const Icon(
+            Icons.bakery_dining,
+            size: 40,
+            color: AppColors.accent,
+          );
+        },
+      );
     }
     return Container(
       width: 40,
