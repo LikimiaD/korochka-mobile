@@ -1,5 +1,6 @@
 import 'package:korochka/data/bakery_store.dart';
 import 'package:korochka/screens/auth_screen.dart';
+import 'package:korochka/screens/cart_screen.dart';
 import 'package:korochka/screens/catalog_screen.dart';
 import 'package:korochka/theme.dart';
 import 'package:material_ui/material_ui.dart';
@@ -50,6 +51,16 @@ class _CustomerHomeState extends State<CustomerHome> {
   Widget _buildBody() {
     if (_tabIndex == 0) {
       return CatalogScreen(store: widget.store);
+    }
+    if (_tabIndex == 1) {
+      return CartScreen(
+        store: widget.store,
+        onOrderPlaced: () {
+          setState(() {
+            _tabIndex = 2;
+          });
+        },
+      );
     }
     return const Center(child: Text('Скоро'));
   }

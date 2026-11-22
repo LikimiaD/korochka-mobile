@@ -30,6 +30,10 @@ class AppTextStyles {
     fontSize: 22,
     fontWeight: FontWeight.w700,
   );
+  static const sectionTitle = TextStyle(
+    fontSize: 18,
+    fontWeight: FontWeight.w600,
+  );
   static const body = TextStyle(fontSize: 16);
   static const caption = TextStyle(fontSize: 13, color: AppColors.textMuted);
   static const price = TextStyle(
