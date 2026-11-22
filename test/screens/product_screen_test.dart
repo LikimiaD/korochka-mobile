@@ -26,6 +26,8 @@ void main() {
     await tester.tap(find.text('Круассан классический'));
     await tester.pumpAndSettle();
     expect(find.text('В корзину · 120 ₽'), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const Key('qty_plus')));
+    await tester.pump();
     await tester.tap(find.byKey(const Key('qty_plus')));
     await tester.tap(find.byKey(const Key('qty_plus')));
     await tester.pump();
@@ -44,6 +46,8 @@ void main() {
         home: ProductScreen(store: store, product: store.findProduct(5)!),
       ),
     );
+    await tester.ensureVisible(find.byKey(const Key('qty_plus')));
+    await tester.pump();
     await tester.tap(find.byKey(const Key('qty_minus')));
     await tester.pump();
     expect(find.text('В корзину · 120 ₽'), findsOneWidget);

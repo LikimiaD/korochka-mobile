@@ -3,6 +3,8 @@ import 'package:korochka/screens/auth_screen.dart';
 import 'package:korochka/theme.dart';
 import 'package:material_ui/material_ui.dart';
 
+const double phoneMaxWidth = 480;
+
 void main() => runApp(KorochkaApp(store: BakeryStore()));
 
 class KorochkaApp extends StatelessWidget {
@@ -16,6 +18,17 @@ class KorochkaApp extends StatelessWidget {
       title: 'Корочка',
       theme: buildAppTheme(),
       debugShowCheckedModeBanner: false,
+      builder: (context, child) {
+        return ColoredBox(
+          color: Theme.of(context).colorScheme.surface,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: phoneMaxWidth),
+              child: child,
+            ),
+          ),
+        );
+      },
       home: AuthScreen(store: store),
     );
   }

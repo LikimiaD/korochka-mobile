@@ -1,0 +1,55 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:korochka/theme.dart';
+import 'package:material_ui/material_ui.dart';
+
+void main() {
+  test('buildAppTheme: colors', () {
+    final scheme = buildAppTheme().colorScheme;
+    expect(scheme.surface, const Color(0xFFEEF1F6));
+    expect(scheme.primary, const Color(0xFF2B2A27));
+    expect(scheme.tertiary, const Color(0xFFFF5A1F));
+    expect(scheme.error, const Color(0xFFC62828));
+    expect(scheme.onSurfaceVariant, const Color(0xFF7A776F));
+  });
+
+  test('buildAppTheme: text styles', () {
+    final text = buildAppTheme().textTheme;
+    expect(text.headlineMedium!.fontFamily, 'Unbounded');
+    expect(text.headlineMedium!.fontSize, 30);
+    expect(text.displaySmall!.fontSize, 40);
+    expect(text.headlineSmall!.fontSize, 24);
+    expect(text.titleLarge!.fontSize, 20);
+    expect(text.titleSmall!.fontFamily, 'Unbounded');
+    expect(text.titleSmall!.fontSize, 16);
+    expect(text.bodySmall!.fontSize, 13);
+  });
+
+  test('buildAppTheme: selected segment is dark with white text', () {
+    final style = buildAppTheme().segmentedButtonTheme.style!;
+    final selected = {WidgetState.selected};
+    expect(style.backgroundColor!.resolve(selected), const Color(0xFF2B2A27));
+    expect(style.foregroundColor!.resolve(selected), const Color(0xFFFFFFFF));
+    expect(style.foregroundColor!.resolve({}), const Color(0xFF2B2A27));
+  });
+
+  test('buildAppTheme: text field has a light rim', () {
+    final border = buildAppTheme().inputDecorationTheme.enabledBorder!;
+    expect(border.borderSide.color, const Color(0xFFE3E6EC));
+  });
+
+  testWidgets('buildAppTheme: primary button is a pill 56 high', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: Scaffold(
+          body: FilledButton(onPressed: () {}, child: const Text('Войти')),
+        ),
+      ),
+    );
+    expect(tester.getSize(find.byType(FilledButton)).height, 56);
+    final shape = buildAppTheme().filledButtonTheme.style!.shape!.resolve({});
+    expect(shape, isA<StadiumBorder>());
+  });
+}

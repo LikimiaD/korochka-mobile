@@ -22,10 +22,16 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Круассан классический'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(
+      find.byKey(const Key('qty_plus'), skipOffstage: false),
+    );
+    await tester.pump();
     await tester.tap(find.byKey(const Key('qty_plus')));
     await tester.pump();
     await tester.tap(find.byKey(const Key('add_to_cart')));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Напитки'));
+    await tester.pump();
     await tester.tap(find.text('Напитки'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('add_12')));
