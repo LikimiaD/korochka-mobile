@@ -41,6 +41,14 @@ void main() {
     expect(OrderStatus.completed.customerNote, 'Приятного аппетита!');
   });
 
+  test('OrderStatus.capsuleNote', () {
+    expect(OrderStatus.created.capsuleNote, 'принят');
+    expect(OrderStatus.inProgress.capsuleNote, 'готовится');
+    expect(OrderStatus.ready.capsuleNote, 'готов к выдаче');
+    expect(OrderStatus.completed.capsuleNote, '');
+    expect(OrderStatus.cancelled.capsuleNote, '');
+  });
+
   test('PaymentMethod: подписи', () {
     expect(PaymentMethod.cash.title, 'Наличными при получении');
     expect(PaymentMethod.card.shortTitle, 'Картой');

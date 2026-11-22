@@ -4,6 +4,8 @@ import 'package:korochka/screens/customer_home.dart';
 import 'package:korochka/screens/staff_home.dart';
 import 'package:korochka/theme.dart';
 import 'package:korochka/widgets/app_logo.dart';
+import 'package:korochka/widgets/glass_panel.dart';
+import 'package:korochka/widgets/glow_background.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AuthScreen extends StatefulWidget {
@@ -102,32 +104,45 @@ class _AuthScreenState extends State<AuthScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSpacing.l),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const SizedBox(height: AppSpacing.xl),
-              const AppLogo(),
-              const SizedBox(height: AppSpacing.xl),
-              _buildModeSwitch(),
-              const SizedBox(height: AppSpacing.xl),
-              ..._buildFields(),
-              FilledButton(
-                key: const Key('auth_submit'),
-                onPressed: _submitForm,
-                child: Text(_isRegistration ? 'Зарегистрироваться' : 'Войти'),
-              ),
-            ],
+      body: GlowBackground(
+        glow: const Alignment(0, -0.7),
+        child: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(AppSpacing.l),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: AppSpacing.xl,
+              children: [
+                const AppLogo(),
+                GlassPanel(radius: AppRadius.sheet, child: _buildForm()),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 
+  Widget _buildForm() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _buildModeSwitch(),
+        const SizedBox(height: AppSpacing.l),
+        ..._buildFields(),
+        const SizedBox(height: AppSpacing.s),
+        FilledButton(
+          key: const Key('auth_submit'),
+          onPressed: _submitForm,
+          child: Text(_isRegistration ? 'Зарегистрироваться' : 'Войти'),
+        ),
+      ],
+    );
+  }
+
   Widget _buildModeSwitch() {
     return SegmentedButton(
+      showSelectedIcon: false,
       segments: const [
         ButtonSegment(value: false, label: Text('Вход')),
         ButtonSegment(value: true, label: Text('Регистрация')),
@@ -139,34 +154,43 @@ class _AuthScreenState extends State<AuthScreen> {
 
   List<Widget> _buildFields() {
     return [
+      if (_isRegistration) _buildLabel('Имя'),
       if (_isRegistration)
         TextField(
           key: const Key('name_field'),
-          decoration: InputDecoration(labelText: 'Имя', errorText: _nameError),
+          decoration: InputDecoration(errorText: _nameError),
           onChanged: (value) => _name = value,
         ),
-      if (_isRegistration) const SizedBox(height: AppSpacing.l),
+      if (_isRegistration) const SizedBox(height: AppSpacing.m),
+      _buildLabel('Телефон'),
       TextField(
         key: const Key('phone_field'),
         keyboardType: TextInputType.phone,
         decoration: InputDecoration(
-          labelText: 'Телефон',
           hintText: '+7 900 123-45-67',
           errorText: _phoneError,
         ),
         onChanged: (value) => _phone = value,
       ),
-      const SizedBox(height: AppSpacing.l),
+      const SizedBox(height: AppSpacing.m),
+      _buildLabel('Пароль'),
       TextField(
         key: const Key('password_field'),
         obscureText: true,
-        decoration: InputDecoration(
-          labelText: 'Пароль',
-          errorText: _passwordError,
-        ),
+        decoration: InputDecoration(errorText: _passwordError),
         onChanged: (value) => _password = value,
       ),
-      const SizedBox(height: AppSpacing.xl),
+      const SizedBox(height: AppSpacing.m),
     ];
+  }
+
+  Widget _buildLabel(String label) {
+    return Padding(
+      padding: const EdgeInsets.only(
+        left: AppSpacing.xs,
+        bottom: AppSpacing.xs,
+      ),
+      child: Text(label, style: Theme.of(context).textTheme.labelLarge),
+    );
   }
 }

@@ -171,6 +171,15 @@ class BakeryStore extends ChangeNotifier {
         .toList();
   }
 
+  Order? get activeOrder {
+    for (final order in myOrders) {
+      if (!order.status.isFinal) {
+        return order;
+      }
+    }
+    return null;
+  }
+
   List<Order> listStaffOrders(StaffOrdersFilter filter) {
     final orders = <Order>[];
     for (final order in _orders) {

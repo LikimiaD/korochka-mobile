@@ -3,6 +3,9 @@ import 'package:korochka/screens/auth_screen.dart';
 import 'package:korochka/screens/report_screen.dart';
 import 'package:korochka/screens/staff_orders_screen.dart';
 import 'package:korochka/screens/stock_screen.dart';
+import 'package:korochka/theme.dart';
+import 'package:korochka/widgets/glass_panel.dart';
+import 'package:korochka/widgets/glow_background.dart';
 import 'package:material_ui/material_ui.dart';
 
 class StaffHome extends StatefulWidget {
@@ -30,8 +33,11 @@ class _StaffHomeState extends State<StaffHome> {
   Widget build(BuildContext context) {
     const titles = ['Очередь заказов', 'Товары в наличии', 'Отчёт за сегодня'];
     return Scaffold(
+      extendBody: true,
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
-        title: Text(titles[_tabIndex]),
+        title: FittedBox(fit: BoxFit.scaleDown, child: Text(titles[_tabIndex])),
+        titleTextStyle: Theme.of(context).textTheme.headlineMedium,
         actions: [
           IconButton(
             onPressed: _logout,
@@ -40,34 +46,22 @@ class _StaffHomeState extends State<StaffHome> {
           ),
         ],
       ),
-      body: _buildBody(),
-      bottomNavigationBar: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Divider(height: 1),
-          NavigationBar(
-            selectedIndex: _tabIndex,
-            onDestinationSelected: (index) {
-              setState(() {
-                _tabIndex = index;
-              });
-            },
-            destinations: const [
-              NavigationDestination(
-                icon: Icon(Icons.receipt_long_outlined),
-                label: 'Заказы',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.inventory_2_outlined),
-                label: 'Товары',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.bar_chart),
-                label: 'Отчёт',
-              ),
-            ],
-          ),
-        ],
+      body: GlowBackground(
+        glow: const Alignment(0, -0.7),
+        child: SafeArea(child: _buildBody()),
+      ),
+      bottomNavigationBar: SafeArea(
+        minimum: const EdgeInsets.fromLTRB(
+          AppSpacing.l,
+          0,
+          AppSpacing.l,
+          AppSpacing.s,
+        ),
+        child: GlassPanel(
+          padding: EdgeInsets.zero,
+          radius: AppRadius.bar,
+          child: _buildNavigationBar(),
+        ),
       ),
     );
   }
@@ -80,5 +74,27 @@ class _StaffHomeState extends State<StaffHome> {
       return StockScreen(store: widget.store);
     }
     return ReportScreen(store: widget.store);
+  }
+
+  Widget _buildNavigationBar() {
+    return NavigationBar(
+      selectedIndex: _tabIndex,
+      onDestinationSelected: (index) {
+        setState(() {
+          _tabIndex = index;
+        });
+      },
+      destinations: const [
+        NavigationDestination(
+          icon: Icon(Icons.receipt_long_outlined),
+          label: 'Заказы',
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.inventory_2_outlined),
+          label: 'Товары',
+        ),
+        NavigationDestination(icon: Icon(Icons.bar_chart), label: 'Отчёт'),
+      ],
+    );
   }
 }

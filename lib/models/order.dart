@@ -3,17 +3,29 @@ enum OrderStatus {
     'Новый',
     'Взять в работу',
     'Получили ваш заказ, скоро возьмём в работу',
+    'принят',
   ),
-  inProgress('Готовится', 'Готов к выдаче', 'Собираем ваш заказ'),
-  ready('Готов к выдаче', 'Выдать заказ', 'Всё готово, ждём вас!'),
-  completed('Выдан', null, 'Приятного аппетита!'),
-  cancelled('Отменён', null, 'Заказ отменён');
+  inProgress('Готовится', 'Готов к выдаче', 'Собираем ваш заказ', 'готовится'),
+  ready(
+    'Готов к выдаче',
+    'Выдать заказ',
+    'Всё готово, ждём вас!',
+    'готов к выдаче',
+  ),
+  completed('Выдан', null, 'Приятного аппетита!', ''),
+  cancelled('Отменён', null, 'Заказ отменён', '');
 
-  const OrderStatus(this.title, this.actionTitle, this.customerNote);
+  const OrderStatus(
+    this.title,
+    this.actionTitle,
+    this.customerNote,
+    this.capsuleNote,
+  );
 
   final String title;
   final String? actionTitle;
   final String customerNote;
+  final String capsuleNote;
 
   OrderStatus? get next {
     switch (this) {

@@ -32,6 +32,7 @@ class AppRadius {
   static const double glass = 28;
   static const double sheet = 32;
   static const double field = 18;
+  static const double bar = 40;
 }
 
 const double glassOpacity = 0.55;
@@ -131,6 +132,7 @@ ThemeData buildAppTheme() {
         borderSide: BorderSide(color: AppColors.outline),
       ),
       floatingLabelBehavior: FloatingLabelBehavior.always,
+      errorMaxLines: 2,
     ),
     snackBarTheme: const SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
@@ -154,6 +156,7 @@ ThemeData buildAppTheme() {
       ),
     ),
     navigationBarTheme: const NavigationBarThemeData(
+      height: 68,
       backgroundColor: Colors.transparent,
       indicatorColor: AppColors.surface,
       iconTheme: WidgetStatePropertyAll(IconThemeData(color: AppColors.text)),

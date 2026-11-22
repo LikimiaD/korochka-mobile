@@ -1,7 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:korochka/data/bakery_store.dart';
+import 'package:korochka/models/order.dart';
 import 'package:korochka/screens/customer_home.dart';
+import 'package:korochka/screens/order_details_screen.dart';
 import 'package:korochka/theme.dart';
+import 'package:korochka/widgets/glass_panel.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -54,6 +57,63 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('CustomerHome: capsule appears after an order', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: CustomerHome(store: store),
+      ),
+    );
+    expect(find.byKey(const Key('order_capsule')), findsNothing);
+
+    store.addCartItem(store.findProduct(5)!);
+    final order = store.placeOrder(
+      pickupTime: DateTime(2026, 11, 16, 14, 30),
+      paymentMethod: PaymentMethod.card,
+    )!;
+    await tester.pumpAndSettle();
+    expect(find.text('Заказ №${order.number} принят'), findsOneWidget);
+    expect(find.text('к 14:30'), findsOneWidget);
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Корзина'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('order_capsule')), findsOneWidget);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Заказы'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('order_capsule')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('order_capsule')));
+    await tester.pumpAndSettle();
+    expect(find.byType(OrderDetailsScreen), findsOneWidget);
+  });
+
+  testWidgets('CustomerHome: bar is glass over the content', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: CustomerHome(store: store),
+      ),
+    );
+    expect(
+      find.ancestor(
+        of: find.byType(NavigationBar),
+        matching: find.byType(GlassPanel),
+      ),
+      findsOneWidget,
+    );
+    expect(tester.widget<Scaffold>(find.byType(Scaffold)).extendBody, isTrue);
   });
 
   testWidgets('CustomerHome: на ширине 320 нет переполнения', (tester) async {

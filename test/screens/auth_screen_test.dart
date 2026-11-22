@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:korochka/data/bakery_store.dart';
 import 'package:korochka/main.dart';
+import 'package:korochka/widgets/glass_panel.dart';
+import 'package:korochka/widgets/glow_background.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -8,6 +10,43 @@ void main() {
 
   setUp(() {
     store = BakeryStore(now: DateTime(2026, 11, 16, 10, 0));
+  });
+
+  testWidgets('AuthScreen: form sits on glass', (tester) async {
+    await tester.pumpWidget(KorochkaApp(store: store));
+    expect(
+      find.ancestor(
+        of: find.byKey(const Key('phone_field')),
+        matching: find.byType(GlassPanel),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Телефон'), findsOneWidget);
+    expect(find.text('Пароль'), findsOneWidget);
+    expect(find.byType(GlowBackground), findsOneWidget);
+  });
+
+  testWidgets('AuthScreen: no overflow at width 320', (tester) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(KorochkaApp(store: store));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text('Регистрация'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('auth_submit')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('auth_submit')));
+    await tester.pumpAndSettle();
+    expect(find.text('Введите имя (минимум 2 буквы)'), findsOneWidget);
+    expect(
+      find.text('Введите телефон в формате +7 900 123-45-67'),
+      findsOneWidget,
+    );
+    expect(find.text('Пароль — минимум 4 символа'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('AuthScreen: по умолчанию вход без поля имени', (tester) async {
