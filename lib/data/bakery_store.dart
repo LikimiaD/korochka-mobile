@@ -6,6 +6,7 @@ import 'package:korochka/data/seed_news.dart';
 import 'package:korochka/data/seed_orders.dart';
 import 'package:korochka/data/seed_products.dart';
 import 'package:korochka/data/seed_reviews.dart';
+import 'package:korochka/data/seed_stories.dart';
 import 'package:korochka/data/validation.dart';
 import 'package:korochka/models/account.dart';
 import 'package:korochka/models/cart_item.dart';
@@ -13,6 +14,7 @@ import 'package:korochka/models/news.dart';
 import 'package:korochka/models/order.dart';
 import 'package:korochka/models/product.dart';
 import 'package:korochka/models/review.dart';
+import 'package:korochka/models/story.dart';
 
 const int maxQuantityPerItem = 20;
 
@@ -38,6 +40,7 @@ class BakeryStore extends ChangeNotifier {
   final List<CartItem> _cart = [];
   final List<Order> _orders = [];
   final List<Review> _reviews = [];
+  final List<Story> _stories = seedStories();
   final List<News> news = seedNews();
   Account? _currentAccount;
 
@@ -384,6 +387,10 @@ class BakeryStore extends ChangeNotifier {
     );
     notifyListeners();
     return true;
+  }
+
+  List<Story> listStories(int productId) {
+    return _stories.where((story) => story.productId == productId).toList();
   }
 
   Account? _findAccount(String phone) {

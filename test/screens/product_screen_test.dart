@@ -1,9 +1,11 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:korochka/data/bakery_store.dart';
 import 'package:korochka/models/order.dart';
 import 'package:korochka/screens/catalog_screen.dart';
 import 'package:korochka/screens/product_screen.dart';
 import 'package:korochka/screens/reviews_screen.dart';
+import 'package:korochka/screens/story_screen.dart';
 import 'package:korochka/theme.dart';
 import 'package:korochka/widgets/glass_icon_button.dart';
 import 'package:korochka/widgets/glass_panel.dart';
@@ -273,5 +275,115 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(ReviewPlate), findsNWidgets(2));
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('ProductScreen: stories button and dots', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: ProductScreen(store: store, product: store.findProduct(5)!),
+      ),
+    );
+    expect(find.byKey(const Key('open_stories')), findsOneWidget);
+    expect(find.text('Истории гостей'), findsOneWidget);
+    expect(find.byKey(const Key('dot_0')), findsOneWidget);
+    expect(find.byKey(const Key('dot_1')), findsOneWidget);
+    expect(find.byKey(const Key('dot_2')), findsOneWidget);
+    expect(find.byKey(const Key('dot_3')), findsOneWidget);
+    expect(find.byKey(const Key('dot_4')), findsNothing);
+  });
+
+  testWidgets('ProductScreen: no stories', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: ProductScreen(store: store, product: store.findProduct(1)!),
+      ),
+    );
+    expect(find.text('Багет французский'), findsOneWidget);
+    expect(find.byKey(const Key('open_stories')), findsNothing);
+    expect(find.byKey(const Key('dot_0')), findsNothing);
+    expect(find.byType(PageView), findsNothing);
+  });
+
+  testWidgets('ProductScreen: stories button opens the first story', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: ProductScreen(store: store, product: store.findProduct(5)!),
+      ),
+    );
+    await tester.tap(find.byKey(const Key('open_stories')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byType(StoryScreen), findsOneWidget);
+    expect(find.text('Мой завтрак по пятницам'), findsOneWidget);
+  });
+
+  testWidgets('ProductScreen: story page opens that story', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: ProductScreen(store: store, product: store.findProduct(5)!),
+      ),
+    );
+    final accent = buildAppTheme().colorScheme.tertiary;
+    expect(tester.widget<Icon>(find.byKey(const Key('dot_0'))).color, accent);
+
+    await tester.drag(find.byType(PageView), const Offset(-500, 0));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(PageView), const Offset(-500, 0));
+    await tester.pumpAndSettle();
+    expect(tester.widget<Icon>(find.byKey(const Key('dot_2'))).color, accent);
+    expect(
+      tester.widget<Icon>(find.byKey(const Key('dot_0'))).color,
+      isNot(accent),
+    );
+
+    await tester.tap(find.byType(PageView));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byType(StoryScreen), findsOneWidget);
+    expect(find.text('Взял два, один не доехал'), findsOneWidget);
+  });
+
+  testWidgets('ProductScreen: photo pages with a mouse drag', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: ProductScreen(store: store, product: store.findProduct(5)!),
+      ),
+    );
+    await tester.drag(
+      find.byType(PageView),
+      const Offset(-500, 0),
+      kind: PointerDeviceKind.mouse,
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<Icon>(find.byKey(const Key('dot_1'))).color,
+      buildAppTheme().colorScheme.tertiary,
+    );
+  });
+
+  testWidgets('ProductScreen: stories at width 320', (tester) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: ProductScreen(store: store, product: store.findProduct(5)!),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('open_stories')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    final label = tester.widget<Text>(find.text('Истории гостей'));
+    expect(label.overflow, isNull);
+    final button = tester.getSize(find.byKey(const Key('open_stories')));
+    expect(button.width, lessThanOrEqualTo(256));
   });
 }

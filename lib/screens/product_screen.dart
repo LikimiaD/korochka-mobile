@@ -4,17 +4,16 @@ import 'package:korochka/format/datetime.dart';
 import 'package:korochka/format/price.dart';
 import 'package:korochka/models/product.dart';
 import 'package:korochka/screens/reviews_screen.dart';
+import 'package:korochka/screens/story_screen.dart';
 import 'package:korochka/theme.dart';
 import 'package:korochka/widgets/glass_icon_button.dart';
 import 'package:korochka/widgets/glass_panel.dart';
 import 'package:korochka/widgets/glow_background.dart';
-import 'package:korochka/widgets/product_image.dart';
+import 'package:korochka/widgets/product_gallery.dart';
 import 'package:korochka/widgets/quantity_stepper.dart';
 import 'package:korochka/widgets/rating_line.dart';
 import 'package:korochka/widgets/reviews_preview.dart';
 import 'package:material_ui/material_ui.dart';
-
-const double productPhotoHeight = 248;
 
 class ProductScreen extends StatefulWidget {
   const ProductScreen({super.key, required this.store, required this.product});
@@ -56,6 +55,20 @@ class _ProductScreenState extends State<ProductScreen> {
     );
   }
 
+  void _openStory(int index) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => StoryScreen(
+          store: widget.store,
+          product: widget.product,
+          stories: widget.store.listStories(widget.product.id),
+          initialIndex: index,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -89,7 +102,11 @@ class _ProductScreenState extends State<ProductScreen> {
     final text = Theme.of(context).textTheme;
     final reviews = widget.store.listReviews(product.id);
     return [
-      _buildPhoto(),
+      ProductGallery(
+        product: product,
+        stories: widget.store.listStories(product.id),
+        onOpenStory: _openStory,
+      ),
       const SizedBox(height: AppSpacing.l),
       Text(product.name, style: text.headlineSmall),
       const SizedBox(height: AppSpacing.xs),
@@ -108,26 +125,6 @@ class _ProductScreenState extends State<ProductScreen> {
       if (!product.isAvailable) Text('Нет в наличии', style: text.bodySmall),
       ReviewsPreview(reviews: reviews, onOpen: _openReviews),
     ];
-  }
-
-  Widget _buildPhoto() {
-    return Card(
-      margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.sheet),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.l),
-        child: SizedBox(
-          width: double.infinity,
-          height: productPhotoHeight,
-          child: ProductImage(
-            product: widget.product,
-            size: productPhotoHeight,
-          ),
-        ),
-      ),
-    );
   }
 
   Widget _buildFreshBatch() {
