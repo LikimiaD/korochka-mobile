@@ -21,24 +21,6 @@ class AppRadius {
 const double glassOpacity = 0.55;
 const double glassRimOpacity = 0.8;
 
-class AppTextStyles {
-  static const screenTitle = TextStyle(
-    fontSize: 22,
-    fontWeight: FontWeight.w700,
-  );
-  static const sectionTitle = TextStyle(
-    fontSize: 18,
-    fontWeight: FontWeight.w600,
-  );
-  static const body = TextStyle(fontSize: 16);
-  static const caption = TextStyle(fontSize: 13, color: AppColors.textMuted);
-  static const price = TextStyle(
-    fontSize: 16,
-    fontWeight: FontWeight.w700,
-    color: AppColors.primary,
-  );
-}
-
 ThemeData buildAppTheme({Brightness brightness = Brightness.light}) {
   const fieldCorners = BorderRadius.all(Radius.circular(AppRadius.field));
   final scheme = buildColorScheme(brightness);
@@ -141,7 +123,7 @@ TextTheme _buildTextTheme(ColorScheme scheme) {
     titleSmall: _buildDisplayStyle(16),
     titleMedium: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
     bodyLarge: const TextStyle(fontSize: 16),
-    bodyMedium: AppTextStyles.body,
+    bodyMedium: const TextStyle(fontSize: 16),
     bodySmall: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
     labelLarge: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
   );

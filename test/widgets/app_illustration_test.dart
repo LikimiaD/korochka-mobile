@@ -12,22 +12,25 @@ class EmptyAssetBundle extends CachingAssetBundle {
 }
 
 void main() {
-  testWidgets('AppIllustration: picture when the file exists', (tester) async {
+  testWidgets('AppIllustration: picture from the images folder', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: buildAppTheme(),
         home: const Scaffold(
           body: AppIllustration(
-            name: 'empty_cart',
+            name: 'glass_bag',
             fallbackIcon: Icons.shopping_bag_outlined,
           ),
         ),
       ),
     );
-    await tester.pumpAndSettle();
-    expect(tester.takeException(), isNull);
-    expect(find.byType(Image), findsOneWidget);
-    expect(find.byIcon(Icons.shopping_bag_outlined), findsNothing);
+    final image = tester.widget<Image>(find.byType(Image));
+    final picture = image.image as AssetImage;
+    expect(picture.assetName, 'assets/images/glass_bag.png');
+    expect(image.width, 160);
+    expect(image.height, 160);
   });
 
   testWidgets('AppIllustration: fallback icon when the file is missing', (
@@ -40,7 +43,7 @@ void main() {
           theme: buildAppTheme(),
           home: const Scaffold(
             body: AppIllustration(
-              name: 'empty_cart',
+              name: 'glass_bag',
               fallbackIcon: Icons.shopping_bag_outlined,
             ),
           ),

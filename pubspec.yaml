@@ -20,6 +20,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/
+    - assets/fonts/OFL.txt
   fonts:
     - family: Unbounded
       fonts:
