@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:korochka/data/loyalty.dart';
 import 'package:korochka/theme.dart';
+import 'package:korochka/widgets/glass_panel.dart';
 import 'package:korochka/widgets/loyalty_card_view.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -60,9 +61,7 @@ void main() {
     );
   });
 
-  testWidgets('LoyaltyCardView: stamp pictures when the file exists', (
-    tester,
-  ) async {
+  testWidgets('LoyaltyCardView: glass tokens on a glass card', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: buildAppTheme(),
@@ -74,7 +73,16 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(find.byType(Image), findsNWidgets(3));
-    expect(find.byIcon(Icons.bakery_dining), findsNothing);
+    final token = tester.widget<Image>(find.byType(Image).first);
+    final picture = token.image as AssetImage;
+    expect(picture.assetName, 'assets/images/glass_token.png');
+    expect(
+      find.ancestor(
+        of: find.text('Карта гостя'),
+        matching: find.byType(GlassPanel),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('LoyaltyCardView: no overflow at width 320', (tester) async {

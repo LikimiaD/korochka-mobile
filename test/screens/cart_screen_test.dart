@@ -33,9 +33,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: buildAppTheme(),
-        home: Scaffold(
-          body: CartScreen(store: store, onOrderPlaced: () {}),
-        ),
+        home: Scaffold(body: CartScreen(store: store)),
       ),
     );
     expect(find.text('Итого: 420 ₽'), findsOneWidget);
@@ -52,9 +50,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: buildAppTheme(),
-        home: Scaffold(
-          body: CartScreen(store: store, onOrderPlaced: () {}),
-        ),
+        home: Scaffold(body: CartScreen(store: store)),
       ),
     );
     await tester.tap(find.byKey(const Key('cart_minus_12')));
@@ -68,9 +64,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: buildAppTheme(),
-        home: Scaffold(
-          body: CartScreen(store: emptyStore, onOrderPlaced: () {}),
-        ),
+        home: Scaffold(body: CartScreen(store: emptyStore)),
       ),
     );
     expect(find.text('Корзина пуста'), findsOneWidget);
@@ -86,9 +80,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: buildAppTheme(),
-        home: Scaffold(
-          body: CartScreen(store: store, onOrderPlaced: () {}),
-        ),
+        home: Scaffold(body: CartScreen(store: store)),
       ),
     );
     expect(find.text('Нет в наличии — удалите из корзины'), findsOneWidget);
@@ -106,9 +98,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: buildAppTheme(),
-        home: Scaffold(
-          body: CartScreen(store: store, onOrderPlaced: () {}),
-        ),
+        home: Scaffold(body: CartScreen(store: store)),
       ),
     );
     await tester.pumpAndSettle();
@@ -120,9 +110,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: buildAppTheme(),
-        home: Scaffold(
-          body: CartScreen(store: store, onOrderPlaced: () {}),
-        ),
+        home: Scaffold(body: CartScreen(store: store)),
       ),
     );
     expect(
@@ -151,9 +139,7 @@ void main() {
         bundle: EmptyAssetBundle(),
         child: MaterialApp(
           theme: buildAppTheme(),
-          home: Scaffold(
-            body: CartScreen(store: emptyStore, onOrderPlaced: () {}),
-          ),
+          home: Scaffold(body: CartScreen(store: emptyStore)),
         ),
       ),
     );
@@ -178,9 +164,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: buildAppTheme(),
-        home: Scaffold(
-          body: CartScreen(store: store, onOrderPlaced: () {}),
-        ),
+        home: Scaffold(body: CartScreen(store: store)),
       ),
     );
     expect(find.byType(GlowBackground), findsNothing);

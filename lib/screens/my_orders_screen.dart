@@ -1,10 +1,9 @@
 import 'package:korochka/data/bakery_store.dart';
-import 'package:korochka/data/loyalty.dart';
 import 'package:korochka/models/order.dart';
 import 'package:korochka/screens/order_details_screen.dart';
 import 'package:korochka/theme.dart';
 import 'package:korochka/widgets/app_illustration.dart';
-import 'package:korochka/widgets/loyalty_card_view.dart';
+import 'package:korochka/widgets/glass_icon_button.dart';
 import 'package:korochka/widgets/order_tile.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -28,41 +27,55 @@ class MyOrdersScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: store,
-      builder: (context, child) {
-        final orders = store.myOrders;
-        return ListView(
-          padding: const EdgeInsets.all(AppSpacing.l),
-          children: [
-            LoyaltyCardView(card: buildLoyaltyCard(orders)),
-            if (orders.isEmpty) _buildEmptyList(),
-            for (final order in orders)
-              OrderTile(
-                order: order,
-                now: store.now,
-                showCustomer: false,
-                onTap: () => _openOrder(context, order),
-              ),
-          ],
-        );
-      },
+    return Scaffold(
+      appBar: AppBar(
+        leading: Center(
+          child: GlassIconButton(
+            icon: Icons.arrow_back_ios_new,
+            tooltip: 'Назад',
+            onPressed: () => Navigator.pop(context),
+          ),
+        ),
+        title: const Text('Мои заказы'),
+      ),
+      body: ListenableBuilder(
+        listenable: store,
+        builder: (context, child) => _buildOrders(context),
+      ),
     );
   }
 
-  Widget _buildEmptyList() {
-    return const Padding(
-      padding: EdgeInsets.only(top: AppSpacing.xl),
-      child: Column(
-        children: [
-          AppIllustration(
-            name: 'empty_orders',
-            fallbackIcon: Icons.receipt_long_outlined,
+  Widget _buildOrders(BuildContext context) {
+    final orders = store.myOrders;
+    if (orders.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          spacing: AppSpacing.l,
+          children: [
+            const AppIllustration(
+              name: 'glass_receipt',
+              fallbackIcon: Icons.receipt_long_outlined,
+            ),
+            Text(
+              'У вас пока нет заказов',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+          ],
+        ),
+      );
+    }
+    return ListView(
+      padding: const EdgeInsets.all(AppSpacing.l),
+      children: [
+        for (final order in orders)
+          OrderTile(
+            order: order,
+            now: store.now,
+            showCustomer: false,
+            onTap: () => _openOrder(context, order),
           ),
-          SizedBox(height: AppSpacing.l),
-          Text('У вас пока нет заказов', style: AppTextStyles.sectionTitle),
-        ],
-      ),
+      ],
     );
   }
 }

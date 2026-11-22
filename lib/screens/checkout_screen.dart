@@ -4,6 +4,7 @@ import 'package:korochka/data/pickup_slots.dart';
 import 'package:korochka/format/datetime.dart';
 import 'package:korochka/format/price.dart';
 import 'package:korochka/models/order.dart';
+import 'package:korochka/screens/my_orders_screen.dart';
 import 'package:korochka/theme.dart';
 import 'package:korochka/widgets/glass_icon_button.dart';
 import 'package:korochka/widgets/glass_panel.dart';
@@ -52,13 +53,15 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     if (!mounted) {
       return;
     }
-    Navigator.pop(context, order);
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (context) => MyOrdersScreen(store: store)),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final store = widget.store;
-    final account = store.currentAccount;
+    final account = widget.store.currentAccount;
     if (account == null) {
       return const Scaffold();
     }

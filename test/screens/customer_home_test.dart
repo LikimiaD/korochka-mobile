@@ -1,9 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:korochka/data/bakery_store.dart';
 import 'package:korochka/models/order.dart';
+import 'package:korochka/screens/cart_screen.dart';
 import 'package:korochka/screens/customer_home.dart';
 import 'package:korochka/screens/order_details_screen.dart';
 import 'package:korochka/screens/product_screen.dart';
+import 'package:korochka/screens/profile_screen.dart';
 import 'package:korochka/theme.dart';
 import 'package:korochka/widgets/glass_panel.dart';
 import 'package:material_ui/material_ui.dart';
@@ -40,23 +42,39 @@ void main() {
     );
   });
 
-  testWidgets('CustomerHome: заголовок меняется по вкладкам', (tester) async {
+  testWidgets('CustomerHome: tabs', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: buildAppTheme(),
         home: CustomerHome(store: store),
       ),
     );
-    expect(find.text('Корочка'), findsOneWidget);
-    await tester.tap(find.text('Заказы'));
-    await tester.pumpAndSettle();
+    final bar = find.byType(NavigationBar);
     expect(
-      find.descendant(
-        of: find.byType(AppBar),
-        matching: find.text('Мои заказы'),
-      ),
+      find.descendant(of: bar, matching: find.text('Каталог')),
       findsOneWidget,
     );
+    expect(
+      find.descendant(of: bar, matching: find.text('Корзина')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: bar, matching: find.text('Профиль')),
+      findsOneWidget,
+    );
+    expect(find.text('Заказы'), findsNothing);
+    expect(find.byType(AppBar), findsNothing);
+    expect(find.text('Корочка'), findsOneWidget);
+
+    await tester.tap(find.descendant(of: bar, matching: find.text('Корзина')));
+    await tester.pumpAndSettle();
+    expect(find.byType(CartScreen), findsOneWidget);
+    expect(find.text('Корзина пуста'), findsOneWidget);
+
+    await tester.tap(find.descendant(of: bar, matching: find.text('Профиль')));
+    await tester.pumpAndSettle();
+    expect(find.byType(ProfileScreen), findsOneWidget);
+    expect(find.text('Лики'), findsOneWidget);
   });
 
   testWidgets('CustomerHome: capsule appears after an order', (tester) async {
@@ -88,7 +106,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byType(NavigationBar),
-        matching: find.text('Заказы'),
+        matching: find.text('Профиль'),
       ),
     );
     await tester.pumpAndSettle();

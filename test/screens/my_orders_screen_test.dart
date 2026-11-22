@@ -18,9 +18,10 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: buildAppTheme(),
-        home: Scaffold(body: MyOrdersScreen(store: store)),
+        home: MyOrdersScreen(store: store),
       ),
     );
+    expect(find.widgetWithText(AppBar, 'Мои заказы'), findsOneWidget);
     expect(find.text('У вас пока нет заказов'), findsOneWidget);
   });
 
@@ -42,7 +43,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: buildAppTheme(),
-        home: Scaffold(body: MyOrdersScreen(store: store)),
+        home: MyOrdersScreen(store: store),
       ),
     );
     expect(find.text('Заказ №106'), findsOneWidget);
@@ -64,41 +65,41 @@ void main() {
     expect(find.byKey(const Key('advance_status')), findsNothing);
   });
 
-  testWidgets('MyOrdersScreen: loyalty card is shown and updates', (
-    tester,
-  ) async {
+  testWidgets('MyOrdersScreen: no loyalty card', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: buildAppTheme(),
-        home: Scaffold(body: MyOrdersScreen(store: store)),
+        home: MyOrdersScreen(store: store),
       ),
     );
-    expect(find.byKey(const Key('loyalty_card')), findsOneWidget);
-    expect(find.text('Карта гостя'), findsOneWidget);
-    expect(
-      find.text('Первый штамп — за первый полученный заказ'),
-      findsOneWidget,
-    );
-    expect(find.text('0 / 6'), findsOneWidget);
-    expect(find.text('У вас пока нет заказов'), findsOneWidget);
+    expect(find.byKey(const Key('loyalty_card')), findsNothing);
+    expect(find.text('Карта гостя'), findsNothing);
+  });
 
+  testWidgets('MyOrdersScreen: no overflow at width 320', (tester) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
     store.registerAccount(
       name: 'Лики',
       phone: '89001234567',
       password: '1234',
     );
-    store.addCartItem(store.findProduct(5)!, quantity: 2);
-    store.addCartItem(store.findProduct(12)!);
+    store.addCartItem(store.findProduct(11)!, quantity: 20);
     store.placeOrder(
       pickupTime: DateTime(2026, 11, 16, 14, 30),
       paymentMethod: PaymentMethod.card,
-      comment: 'Без пакета',
     );
     store.advanceOrderStatus(106);
     store.advanceOrderStatus(106);
-    store.advanceOrderStatus(106);
-    await tester.pump();
-    expect(find.text('Ещё 5 заказов — и круассан в подарок'), findsOneWidget);
-    expect(find.text('1 / 6'), findsOneWidget);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: MyOrdersScreen(store: store),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Готов к выдаче'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

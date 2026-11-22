@@ -148,7 +148,16 @@ void main() {
     await tester.tap(find.byKey(const Key('auth_submit')));
     await tester.pumpAndSettle();
     expect(find.text('Багет французский'), findsOneWidget);
-    await tester.tap(find.byTooltip('Выйти'));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Профиль'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView), const Offset(0, -2000));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('logout')));
     await tester.pumpAndSettle();
     expect(store.currentAccount, isNull);
     expect(find.byKey(const Key('auth_submit')), findsOneWidget);

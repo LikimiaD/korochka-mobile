@@ -1,13 +1,11 @@
 import 'package:korochka/data/bakery_store.dart';
 import 'package:korochka/models/order.dart';
-import 'package:korochka/screens/auth_screen.dart';
 import 'package:korochka/screens/cart_screen.dart';
 import 'package:korochka/screens/catalog_screen.dart';
-import 'package:korochka/screens/my_orders_screen.dart';
 import 'package:korochka/screens/order_details_screen.dart';
+import 'package:korochka/screens/profile_screen.dart';
 import 'package:korochka/theme.dart';
 import 'package:korochka/widgets/glass_panel.dart';
-import 'package:korochka/widgets/glow_background.dart';
 import 'package:korochka/widgets/order_capsule.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -22,15 +20,6 @@ class CustomerHome extends StatefulWidget {
 
 class _CustomerHomeState extends State<CustomerHome> {
   int _tabIndex = 0;
-
-  void _logout() {
-    widget.store.logoutAccount();
-    Navigator.pushAndRemoveUntil(
-      context,
-      MaterialPageRoute(builder: (context) => AuthScreen(store: widget.store)),
-      (route) => false,
-    );
-  }
 
   void _openOrder(Order order) {
     Navigator.push(
@@ -47,21 +36,8 @@ class _CustomerHomeState extends State<CustomerHome> {
 
   @override
   Widget build(BuildContext context) {
-    const titles = ['', 'Корзина', 'Мои заказы'];
     return Scaffold(
       extendBody: true,
-      extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        title: Text(titles[_tabIndex]),
-        titleTextStyle: Theme.of(context).textTheme.headlineMedium,
-        actions: [
-          IconButton(
-            onPressed: _logout,
-            tooltip: 'Выйти',
-            icon: const Icon(Icons.logout),
-          ),
-        ],
-      ),
       body: _buildBody(),
       bottomNavigationBar: ListenableBuilder(
         listenable: widget.store,
@@ -75,19 +51,9 @@ class _CustomerHomeState extends State<CustomerHome> {
       return CatalogScreen(store: widget.store);
     }
     if (_tabIndex == 1) {
-      return CartScreen(
-        store: widget.store,
-        onOrderPlaced: () {
-          setState(() {
-            _tabIndex = 2;
-          });
-        },
-      );
+      return CartScreen(store: widget.store);
     }
-    return GlowBackground(
-      glow: const Alignment(0, -0.7),
-      child: SafeArea(child: MyOrdersScreen(store: widget.store)),
-    );
+    return ProfileScreen(store: widget.store);
   }
 
   Widget _buildBottomPanel() {
@@ -140,8 +106,8 @@ class _CustomerHomeState extends State<CustomerHome> {
           label: 'Корзина',
         ),
         const NavigationDestination(
-          icon: Icon(Icons.receipt_long_outlined),
-          label: 'Заказы',
+          icon: Icon(Icons.person_outline),
+          label: 'Профиль',
         ),
       ],
     );

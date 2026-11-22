@@ -3,6 +3,7 @@ import 'package:korochka/data/bakery_store.dart';
 import 'package:korochka/models/order.dart';
 import 'package:korochka/screens/checkout_screen.dart';
 import 'package:korochka/screens/customer_home.dart';
+import 'package:korochka/screens/my_orders_screen.dart';
 import 'package:korochka/theme.dart';
 import 'package:korochka/widgets/app_illustration.dart';
 import 'package:korochka/widgets/glass_panel.dart';
@@ -78,9 +79,7 @@ void main() {
     expect(store.findOrder(106)!.pickupTime, DateTime(2026, 11, 16, 11, 0));
   });
 
-  testWidgets('CheckoutScreen: confirmation creates order and opens orders', (
-    tester,
-  ) async {
+  testWidgets('CheckoutScreen: to my orders', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: buildAppTheme(),
@@ -118,7 +117,15 @@ void main() {
     await tester.tap(find.text('К моим заказам'));
     await tester.pumpAndSettle();
     expect(find.text('Оформление заказа'), findsNothing);
+    expect(find.byType(MyOrdersScreen), findsOneWidget);
     expect(find.widgetWithText(AppBar, 'Мои заказы'), findsOneWidget);
+    expect(find.byKey(const Key('order_106')), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Назад'));
+    await tester.pumpAndSettle();
+    expect(find.byType(MyOrdersScreen), findsNothing);
+    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.text('Корзина пуста'), findsOneWidget);
   });
 
   testWidgets('CheckoutScreen: slot, payment and comment go to the order', (

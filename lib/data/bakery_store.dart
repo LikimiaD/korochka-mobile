@@ -2,11 +2,13 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:korochka/data/seed_accounts.dart';
+import 'package:korochka/data/seed_news.dart';
 import 'package:korochka/data/seed_orders.dart';
 import 'package:korochka/data/seed_products.dart';
 import 'package:korochka/data/validation.dart';
 import 'package:korochka/models/account.dart';
 import 'package:korochka/models/cart_item.dart';
+import 'package:korochka/models/news.dart';
 import 'package:korochka/models/order.dart';
 import 'package:korochka/models/product.dart';
 
@@ -32,6 +34,7 @@ class BakeryStore extends ChangeNotifier {
   final List<Product> _products = seedProducts();
   final List<CartItem> _cart = [];
   final List<Order> _orders = [];
+  final List<News> news = seedNews();
   Account? _currentAccount;
 
   DateTime get now => _fixedNow ?? DateTime.now();

@@ -56,8 +56,21 @@ void main() {
     await tester.tap(find.text('К моим заказам'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('order_106')), findsOneWidget);
+    await tester.tap(find.byTooltip('Назад'));
+    await tester.pumpAndSettle();
+    expect(find.text('Заказ №106 принят'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Выйти'));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Профиль'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('0 / 6'), findsOneWidget);
+    await tester.drag(find.byType(ListView), const Offset(0, -2000));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('logout')));
     await tester.pumpAndSettle();
     await tester.enterText(
       find.byKey(const Key('phone_field')),
@@ -108,11 +121,12 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byType(NavigationBar),
-        matching: find.text('Заказы'),
+        matching: find.text('Профиль'),
       ),
     );
     await tester.pumpAndSettle();
     expect(find.text('Выдан'), findsOneWidget);
+    expect(find.text('1 / 6'), findsOneWidget);
     expect(find.text('Ещё 5 заказов — и круассан в подарок'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('order_106')));

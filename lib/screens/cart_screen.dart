@@ -1,7 +1,6 @@
 import 'package:korochka/data/bakery_store.dart';
 import 'package:korochka/format/price.dart';
 import 'package:korochka/models/cart_item.dart';
-import 'package:korochka/models/order.dart';
 import 'package:korochka/screens/checkout_screen.dart';
 import 'package:korochka/theme.dart';
 import 'package:korochka/widgets/app_illustration.dart';
@@ -14,23 +13,15 @@ import 'package:material_ui/material_ui.dart';
 const double cartPhotoSize = 96;
 
 class CartScreen extends StatelessWidget {
-  const CartScreen({
-    super.key,
-    required this.store,
-    required this.onOrderPlaced,
-  });
+  const CartScreen({super.key, required this.store});
 
   final BakeryStore store;
-  final VoidCallback onOrderPlaced;
 
-  Future<void> _openCheckout(BuildContext context) async {
-    final order = await Navigator.push<Order>(
+  void _openCheckout(BuildContext context) {
+    Navigator.push(
       context,
       MaterialPageRoute(builder: (context) => CheckoutScreen(store: store)),
     );
-    if (order != null) {
-      onOrderPlaced();
-    }
   }
 
   @override
@@ -38,18 +29,36 @@ class CartScreen extends StatelessWidget {
     return ListenableBuilder(
       listenable: store,
       builder: (context, child) {
-        if (store.cart.isEmpty) {
-          return GlowBackground(
-            glow: Alignment.center,
-            child: SafeArea(child: _buildEmptyCart(context)),
-          );
-        }
-        final cart = SafeArea(child: _buildCart(context));
+        final page = SafeArea(child: _buildPage(context));
         if (store.cartHasUnavailable) {
-          return cart;
+          return page;
         }
-        return GlowBackground(glow: const Alignment(0, 0.7), child: cart);
+        var glow = const Alignment(0, 0.7);
+        if (store.cart.isEmpty) {
+          glow = Alignment.center;
+        }
+        return GlowBackground(glow: glow, child: page);
       },
+    );
+  }
+
+  Widget _buildPage(BuildContext context) {
+    final isEmpty = store.cart.isEmpty;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(AppSpacing.l),
+          child: Text(
+            'Корзина',
+            style: Theme.of(context).textTheme.headlineMedium,
+          ),
+        ),
+        Expanded(
+          child: isEmpty ? _buildEmptyCart(context) : _buildItems(context),
+        ),
+        if (!isEmpty) _buildSummary(context),
+      ],
     );
   }
 
@@ -75,19 +84,10 @@ class CartScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildCart(BuildContext context) {
-    return Column(
-      children: [
-        Expanded(
-          child: ListView(
-            padding: const EdgeInsets.all(AppSpacing.l),
-            children: [
-              for (final item in store.cart) _buildItemCard(context, item),
-            ],
-          ),
-        ),
-        _buildSummary(context),
-      ],
+  Widget _buildItems(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
+      children: [for (final item in store.cart) _buildItemCard(context, item)],
     );
   }
 

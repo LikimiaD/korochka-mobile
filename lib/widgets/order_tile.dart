@@ -2,6 +2,7 @@ import 'package:korochka/format/datetime.dart';
 import 'package:korochka/format/price.dart';
 import 'package:korochka/models/order.dart';
 import 'package:korochka/theme.dart';
+import 'package:korochka/widgets/order_tracker.dart';
 import 'package:korochka/widgets/status_chip.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -12,12 +13,14 @@ class OrderTile extends StatelessWidget {
     required this.now,
     required this.showCustomer,
     required this.onTap,
+    this.showTracker = false,
   });
 
   final Order order;
   final DateTime now;
   final bool showCustomer;
   final VoidCallback onTap;
+  final bool showTracker;
 
   @override
   Widget build(BuildContext context) {
@@ -29,11 +32,12 @@ class OrderTile extends StatelessWidget {
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.l),
-          child: Row(
-            spacing: AppSpacing.s,
+          child: Column(
+            spacing: AppSpacing.m,
             children: [
-              Expanded(child: _buildDetails(context)),
-              StatusChip(status: order.status),
+              _buildSummary(context),
+              if (showTracker)
+                OrderTracker(status: order.status, showLabels: false),
             ],
           ),
         ),
@@ -41,7 +45,7 @@ class OrderTile extends StatelessWidget {
     );
   }
 
-  Widget _buildDetails(BuildContext context) {
+  Widget _buildSummary(BuildContext context) {
     final text = Theme.of(context).textTheme;
     var title = 'Заказ №${order.number}';
     if (showCustomer) {
@@ -49,11 +53,19 @@ class OrderTile extends StatelessWidget {
     }
     final pickup = formatPickup(order.pickupTime, now);
     final total = formatPrice(order.total);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Row(
+      spacing: AppSpacing.s,
       children: [
-        Text(title, style: text.titleMedium),
-        Text('$pickup · $total', style: text.bodySmall),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: text.titleMedium),
+              Text('$pickup · $total', style: text.bodySmall),
+            ],
+          ),
+        ),
+        StatusChip(status: order.status),
       ],
     );
   }
