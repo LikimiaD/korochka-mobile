@@ -1,7 +1,9 @@
 import 'package:korochka/data/bakery_store.dart';
+import 'package:korochka/data/loyalty.dart';
 import 'package:korochka/models/order.dart';
 import 'package:korochka/screens/order_details_screen.dart';
 import 'package:korochka/theme.dart';
+import 'package:korochka/widgets/loyalty_card_view.dart';
 import 'package:korochka/widgets/order_tile.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -29,12 +31,11 @@ class MyOrdersScreen extends StatelessWidget {
       listenable: store,
       builder: (context, child) {
         final orders = store.myOrders;
-        if (orders.isEmpty) {
-          return _buildEmptyList();
-        }
         return ListView(
           padding: const EdgeInsets.all(AppSpacing.l),
           children: [
+            LoyaltyCardView(card: buildLoyaltyCard(orders)),
+            if (orders.isEmpty) _buildEmptyList(),
             for (final order in orders)
               OrderTile(
                 order: order,
@@ -49,9 +50,9 @@ class MyOrdersScreen extends StatelessWidget {
   }
 
   Widget _buildEmptyList() {
-    return const Center(
+    return const Padding(
+      padding: EdgeInsets.only(top: AppSpacing.xl),
       child: Column(
-        mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
             Icons.receipt_long_outlined,

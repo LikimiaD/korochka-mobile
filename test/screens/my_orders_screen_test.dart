@@ -63,4 +63,42 @@ void main() {
     expect(find.textContaining('Покупатель:'), findsNothing);
     expect(find.byKey(const Key('advance_status')), findsNothing);
   });
+
+  testWidgets('MyOrdersScreen: loyalty card is shown and updates', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: Scaffold(body: MyOrdersScreen(store: store)),
+      ),
+    );
+    expect(find.byKey(const Key('loyalty_card')), findsOneWidget);
+    expect(find.text('Карта гостя'), findsOneWidget);
+    expect(
+      find.text('Первый штамп — за первый полученный заказ'),
+      findsOneWidget,
+    );
+    expect(find.text('0 / 6'), findsOneWidget);
+    expect(find.text('У вас пока нет заказов'), findsOneWidget);
+
+    store.registerAccount(
+      name: 'Лики',
+      phone: '89001234567',
+      password: '1234',
+    );
+    store.addCartItem(store.findProduct(5)!, quantity: 2);
+    store.addCartItem(store.findProduct(12)!);
+    store.placeOrder(
+      pickupTime: DateTime(2026, 11, 16, 14, 30),
+      paymentMethod: PaymentMethod.card,
+      comment: 'Без пакета',
+    );
+    store.advanceOrderStatus(106);
+    store.advanceOrderStatus(106);
+    store.advanceOrderStatus(106);
+    await tester.pump();
+    expect(find.text('Ещё 5 заказов — и круассан в подарок'), findsOneWidget);
+    expect(find.text('1 / 6'), findsOneWidget);
+  });
 }
