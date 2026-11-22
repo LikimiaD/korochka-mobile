@@ -136,6 +136,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
           ProductPlate(
             key: Key('product_${product.id}'),
             product: product,
+            rating: widget.store.getProductRating(product.id),
             onTap: () => _openProduct(product),
             onAdd: () => widget.store.addCartItem(product),
           ),

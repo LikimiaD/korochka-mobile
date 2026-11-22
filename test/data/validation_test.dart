@@ -35,4 +35,10 @@ void main() {
     expect(isValidPassword('123'), isFalse);
     expect(isValidPassword(''), isFalse);
   });
+
+  test('isValidReviewText', () {
+    expect(isValidReviewText(''), isFalse);
+    expect(isValidReviewText(' ок '), isFalse);
+    expect(isValidReviewText('Да!'), isTrue);
+  });
 }

@@ -3,12 +3,15 @@ import 'package:korochka/data/bakery_store.dart';
 import 'package:korochka/format/datetime.dart';
 import 'package:korochka/format/price.dart';
 import 'package:korochka/models/product.dart';
+import 'package:korochka/screens/reviews_screen.dart';
 import 'package:korochka/theme.dart';
 import 'package:korochka/widgets/glass_icon_button.dart';
 import 'package:korochka/widgets/glass_panel.dart';
 import 'package:korochka/widgets/glow_background.dart';
 import 'package:korochka/widgets/product_image.dart';
 import 'package:korochka/widgets/quantity_stepper.dart';
+import 'package:korochka/widgets/rating_line.dart';
+import 'package:korochka/widgets/reviews_preview.dart';
 import 'package:material_ui/material_ui.dart';
 
 const double productPhotoHeight = 248;
@@ -43,6 +46,16 @@ class _ProductScreenState extends State<ProductScreen> {
     Navigator.pop(context);
   }
 
+  void _openReviews() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) =>
+            ReviewsScreen(store: widget.store, product: widget.product),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -61,7 +74,10 @@ class _ProductScreenState extends State<ProductScreen> {
         glow: const Alignment(0, -0.8),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
-          child: ListView(children: _buildDetails()),
+          child: ListenableBuilder(
+            listenable: widget.store,
+            builder: (context, child) => ListView(children: _buildDetails()),
+          ),
         ),
       ),
       bottomNavigationBar: _buildBottomBar(),
@@ -71,12 +87,18 @@ class _ProductScreenState extends State<ProductScreen> {
   List<Widget> _buildDetails() {
     final product = widget.product;
     final text = Theme.of(context).textTheme;
+    final reviews = widget.store.listReviews(product.id);
     return [
       _buildPhoto(),
       const SizedBox(height: AppSpacing.l),
       Text(product.name, style: text.headlineSmall),
       const SizedBox(height: AppSpacing.xs),
-      Text(product.weight, style: text.bodySmall),
+      RatingLine(
+        rating: widget.store.getProductRating(product.id),
+        reviewCount: reviews.length,
+        weight: product.weight,
+        onOpen: _openReviews,
+      ),
       const SizedBox(height: AppSpacing.s),
       Text(formatPrice(product.price), style: text.displaySmall),
       _buildFreshBatch(),
@@ -84,6 +106,7 @@ class _ProductScreenState extends State<ProductScreen> {
       Text(product.description, style: text.bodyLarge),
       const SizedBox(height: AppSpacing.l),
       if (!product.isAvailable) Text('Нет в наличии', style: text.bodySmall),
+      ReviewsPreview(reviews: reviews, onOpen: _openReviews),
     ];
   }
 

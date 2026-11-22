@@ -1,4 +1,5 @@
 import 'package:korochka/format/price.dart';
+import 'package:korochka/format/rating.dart';
 import 'package:korochka/models/product.dart';
 import 'package:korochka/theme.dart';
 import 'package:korochka/widgets/product_image.dart';
@@ -13,11 +14,13 @@ class ProductPlate extends StatelessWidget {
     required this.product,
     required this.onTap,
     required this.onAdd,
+    this.rating,
   });
 
   final Product product;
   final VoidCallback onTap;
   final VoidCallback onAdd;
+  final double? rating;
 
   @override
   Widget build(BuildContext context) {
@@ -32,11 +35,7 @@ class ProductPlate extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(
-                width: double.infinity,
-                height: platePhotoHeight,
-                child: ProductImage(product: product, size: platePhotoHeight),
-              ),
+              _buildPhoto(context),
               const SizedBox(height: AppSpacing.s),
               Text(
                 product.name,
@@ -50,6 +49,34 @@ class ProductPlate extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildPhoto(BuildContext context) {
+    final theme = Theme.of(context);
+    final rating = this.rating;
+    return SizedBox(
+      width: double.infinity,
+      height: platePhotoHeight,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          ProductImage(product: product, size: platePhotoHeight),
+          if (rating != null && product.isAvailable)
+            Align(
+              alignment: Alignment.topLeft,
+              child: Chip(
+                avatar: Icon(Icons.star, color: theme.colorScheme.tertiary),
+                label: Text(formatRating(rating)),
+                labelStyle: theme.textTheme.bodyMedium,
+                backgroundColor: theme.colorScheme.surface,
+                padding: EdgeInsets.zero,
+                visualDensity: VisualDensity.compact,
+                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+            ),
+        ],
       ),
     );
   }

@@ -16,3 +16,7 @@ bool isValidName(String input) {
 bool isValidPassword(String input) {
   return input.length >= 4;
 }
+
+bool isValidReviewText(String input) {
+  return input.trim().length >= 3;
+}

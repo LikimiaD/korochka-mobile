@@ -90,4 +90,71 @@ void main() {
     expect(name.maxLines, 2);
     expect(find.text('260 ₽'), findsOneWidget);
   });
+
+  testWidgets('ProductPlate: rating pill', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: Scaffold(
+          body: SizedBox(
+            width: 138,
+            height: 248,
+            child: ProductPlate(
+              product: store.findProduct(5)!,
+              rating: store.getProductRating(5),
+              onTap: () {},
+              onAdd: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('4,7'), findsOneWidget);
+    expect(find.byIcon(Icons.star), findsOneWidget);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: Scaffold(
+          body: SizedBox(
+            width: 138,
+            height: 248,
+            child: ProductPlate(
+              product: store.findProduct(3)!,
+              rating: store.getProductRating(3),
+              onTap: () {},
+              onAdd: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(find.byIcon(Icons.star), findsNothing);
+  });
+
+  testWidgets('ProductPlate: no rating pill when out of stock', (tester) async {
+    store.setProductAvailability(5, false);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: Scaffold(
+          body: SizedBox(
+            width: 173,
+            height: 248,
+            child: ProductPlate(
+              product: store.findProduct(5)!,
+              rating: store.getProductRating(5),
+              onTap: () {},
+              onAdd: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Нет в наличии'), findsOneWidget);
+    expect(find.text('4,7'), findsNothing);
+    expect(find.byIcon(Icons.star), findsNothing);
+  });
 }

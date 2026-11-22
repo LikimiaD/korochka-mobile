@@ -10,4 +10,13 @@ void main() {
     expect(pluralizeOrders(11), 'заказов');
     expect(pluralizeOrders(21), 'заказ');
   });
+
+  test('pluralizeReviews', () {
+    expect(pluralizeReviews(1), 'отзыв');
+    expect(pluralizeReviews(2), 'отзыва');
+    expect(pluralizeReviews(5), 'отзывов');
+    expect(pluralizeReviews(11), 'отзывов');
+    expect(pluralizeReviews(21), 'отзыв');
+    expect(pluralizeReviews(23), 'отзыва');
+  });
 }

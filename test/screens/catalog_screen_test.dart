@@ -132,4 +132,25 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('CatalogScreen: rating pill on products with reviews', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: Scaffold(body: CatalogScreen(store: store)),
+      ),
+    );
+    await tester.tap(find.text('Хлеб'));
+    await tester.pumpAndSettle();
+    final baguette = tester.widget<ProductPlate>(
+      find.byKey(const Key('product_1')),
+    );
+    final ciabatta = tester.widget<ProductPlate>(
+      find.byKey(const Key('product_3')),
+    );
+    expect(baguette.rating, closeTo(4.67, 0.01));
+    expect(ciabatta.rating, isNull);
+  });
 }

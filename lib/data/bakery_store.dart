@@ -5,12 +5,14 @@ import 'package:korochka/data/seed_accounts.dart';
 import 'package:korochka/data/seed_news.dart';
 import 'package:korochka/data/seed_orders.dart';
 import 'package:korochka/data/seed_products.dart';
+import 'package:korochka/data/seed_reviews.dart';
 import 'package:korochka/data/validation.dart';
 import 'package:korochka/models/account.dart';
 import 'package:korochka/models/cart_item.dart';
 import 'package:korochka/models/news.dart';
 import 'package:korochka/models/order.dart';
 import 'package:korochka/models/product.dart';
+import 'package:korochka/models/review.dart';
 
 const int maxQuantityPerItem = 20;
 
@@ -27,6 +29,7 @@ enum StaffOrdersFilter {
 class BakeryStore extends ChangeNotifier {
   BakeryStore({DateTime? now}) : _fixedNow = now {
     _orders.addAll(seedOrders(this.now));
+    _reviews.addAll(seedReviews(this.now));
   }
 
   final DateTime? _fixedNow;
@@ -34,6 +37,7 @@ class BakeryStore extends ChangeNotifier {
   final List<Product> _products = seedProducts();
   final List<CartItem> _cart = [];
   final List<Order> _orders = [];
+  final List<Review> _reviews = [];
   final List<News> news = seedNews();
   Account? _currentAccount;
 
@@ -305,6 +309,79 @@ class BakeryStore extends ChangeNotifier {
       return false;
     }
     order.status = OrderStatus.cancelled;
+    notifyListeners();
+    return true;
+  }
+
+  List<Review> listReviews(int productId) {
+    final reviews = _reviews
+        .where((review) => review.productId == productId)
+        .toList();
+    reviews.sort((first, second) {
+      return second.createdAt.compareTo(first.createdAt);
+    });
+    return reviews;
+  }
+
+  double? getProductRating(int productId) {
+    final reviews = listReviews(productId);
+    if (reviews.isEmpty) {
+      return null;
+    }
+    var sum = 0;
+    for (final review in reviews) {
+      sum += review.rating;
+    }
+    return sum / reviews.length;
+  }
+
+  bool hasOwnReview(int productId) {
+    final account = _currentAccount;
+    if (account == null) {
+      return false;
+    }
+    final reviews = listReviews(productId);
+    return reviews.any((review) => review.authorPhone == account.phone);
+  }
+
+  bool canAddReview(int productId) {
+    final account = _currentAccount;
+    if (account == null || account.isStaff || hasOwnReview(productId)) {
+      return false;
+    }
+    for (final order in myOrders) {
+      if (order.status != OrderStatus.completed) {
+        continue;
+      }
+      if (order.items.any((item) => item.productId == productId)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  bool addReview({
+    required int productId,
+    required int rating,
+    required String text,
+  }) {
+    final account = _currentAccount;
+    if (account == null || !canAddReview(productId)) {
+      return false;
+    }
+    if (rating < 1 || rating > 5 || !isValidReviewText(text)) {
+      return false;
+    }
+    _reviews.add(
+      Review(
+        productId: productId,
+        authorName: account.name,
+        authorPhone: account.phone,
+        rating: rating,
+        text: text.trim(),
+        createdAt: now,
+      ),
+    );
     notifyListeners();
     return true;
   }

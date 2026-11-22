@@ -1,11 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:korochka/data/bakery_store.dart';
+import 'package:korochka/models/order.dart';
 import 'package:korochka/screens/catalog_screen.dart';
 import 'package:korochka/screens/product_screen.dart';
+import 'package:korochka/screens/reviews_screen.dart';
 import 'package:korochka/theme.dart';
 import 'package:korochka/widgets/glass_icon_button.dart';
 import 'package:korochka/widgets/glass_panel.dart';
 import 'package:korochka/widgets/glow_background.dart';
+import 'package:korochka/widgets/review_plate.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -170,6 +173,105 @@ void main() {
     }
     await tester.pumpAndSettle();
     expect(find.text('В корзину · 5 200 ₽'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('ProductScreen: rating and reviews link', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: ProductScreen(store: store, product: store.findProduct(5)!),
+      ),
+    );
+    expect(find.text('4,7'), findsOneWidget);
+    expect(find.text('3 отзыва'), findsOneWidget);
+    expect(find.text('80 г'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('open_reviews')));
+    await tester.pumpAndSettle();
+    expect(find.byType(ReviewsScreen), findsOneWidget);
+    await tester.tap(find.byTooltip('Назад'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ReviewsScreen), findsNothing);
+
+    await tester.drag(find.byType(ListView), const Offset(0, -400));
+    await tester.pump();
+    expect(find.text('Отзывы'), findsOneWidget);
+    expect(find.byType(ReviewPlate), findsNWidgets(2));
+    expect(find.text('Мария'), findsOneWidget);
+    expect(find.text('Олег'), findsOneWidget);
+    expect(find.text('Анна'), findsNothing);
+    expect(find.text('Отзывов пока нет'), findsNothing);
+
+    await tester.tap(find.byKey(const Key('all_reviews')));
+    await tester.pumpAndSettle();
+    expect(find.byType(ReviewsScreen), findsOneWidget);
+  });
+
+  testWidgets('ProductScreen: no reviews yet', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: ProductScreen(store: store, product: store.findProduct(3)!),
+      ),
+    );
+    expect(find.text('300 г'), findsOneWidget);
+    expect(find.byKey(const Key('open_reviews')), findsNothing);
+    expect(find.byIcon(Icons.star), findsNothing);
+
+    await tester.drag(find.byType(ListView), const Offset(0, -400));
+    await tester.pump();
+    expect(find.text('Отзывы'), findsOneWidget);
+    expect(find.text('Отзывов пока нет'), findsOneWidget);
+    expect(find.byType(ReviewPlate), findsNothing);
+    expect(find.byKey(const Key('all_reviews')), findsOneWidget);
+  });
+
+  testWidgets('ProductScreen: new review appears after return', (tester) async {
+    store.registerAccount(
+      name: 'Лики',
+      phone: '89001234567',
+      password: '1234',
+    );
+    store.addCartItem(store.findProduct(5)!);
+    final order = store.placeOrder(
+      pickupTime: DateTime(2026, 11, 16, 12, 0),
+      paymentMethod: PaymentMethod.cash,
+    )!;
+    store.advanceOrderStatus(order.number);
+    store.advanceOrderStatus(order.number);
+    store.advanceOrderStatus(order.number);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: ProductScreen(store: store, product: store.findProduct(5)!),
+      ),
+    );
+    expect(find.text('3 отзыва'), findsOneWidget);
+
+    store.addReview(productId: 5, rating: 2, text: 'Так себе');
+    await tester.pump();
+    expect(find.text('4 отзыва'), findsOneWidget);
+    expect(find.text('4,0'), findsOneWidget);
+  });
+
+  testWidgets('ProductScreen: rating row and reviews at width 320', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: ProductScreen(store: store, product: store.findProduct(5)!),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('3 отзыва'), findsOneWidget);
+    await tester.drag(find.byType(ListView), const Offset(0, -600));
+    await tester.pumpAndSettle();
+    expect(find.byType(ReviewPlate), findsNWidgets(2));
     expect(tester.takeException(), isNull);
   });
 }
