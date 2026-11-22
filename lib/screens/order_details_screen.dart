@@ -113,13 +113,16 @@ class OrderDetailsScreen extends StatelessWidget {
   }
 
   Widget? _buildActions(BuildContext context, Order order) {
-    if (!order.status.canBeCancelled(byStaff: byStaff)) {
-      return null;
-    }
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.l),
-        child: OutlinedButton(
+    final actionTitle = order.status.actionTitle;
+    final buttons = [
+      if (byStaff && actionTitle != null)
+        FilledButton(
+          key: const Key('advance_status'),
+          onPressed: () => store.advanceOrderStatus(orderNumber),
+          child: Text(actionTitle),
+        ),
+      if (order.status.canBeCancelled(byStaff: byStaff))
+        OutlinedButton(
           key: const Key('cancel_order'),
           style: OutlinedButton.styleFrom(
             foregroundColor: AppColors.error,
@@ -127,6 +130,18 @@ class OrderDetailsScreen extends StatelessWidget {
           ),
           onPressed: () => _cancelOrder(context),
           child: const Text('Отменить заказ'),
+        ),
+    ];
+    if (buttons.isEmpty) {
+      return null;
+    }
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.l),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          spacing: AppSpacing.s,
+          children: buttons,
         ),
       ),
     );

@@ -35,6 +35,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
       builder: (context, child) {
         final products = widget.store.listProducts(_category);
         return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _buildChips(),
             Expanded(

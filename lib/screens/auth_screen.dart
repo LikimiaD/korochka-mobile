@@ -1,6 +1,7 @@
 import 'package:korochka/data/bakery_store.dart';
 import 'package:korochka/data/validation.dart';
 import 'package:korochka/screens/customer_home.dart';
+import 'package:korochka/screens/staff_home.dart';
 import 'package:korochka/theme.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -86,11 +87,14 @@ class _AuthScreenState extends State<AuthScreen> {
   }
 
   void _openHome() {
+    final account = widget.store.currentAccount;
+    Widget home = CustomerHome(store: widget.store);
+    if (account != null && account.isStaff) {
+      home = StaffHome(store: widget.store);
+    }
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(
-        builder: (context) => CustomerHome(store: widget.store),
-      ),
+      MaterialPageRoute(builder: (context) => home),
     );
   }
 

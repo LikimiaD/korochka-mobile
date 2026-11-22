@@ -114,4 +114,58 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('OrderDetailsScreen: staff advances the order to completed', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: OrderDetailsScreen(store: store, orderNumber: 105, byStaff: true),
+      ),
+    );
+    expect(find.text('Взять в работу'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('advance_status')));
+    await tester.pumpAndSettle();
+    expect(find.text('Готовится'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('advance_status')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('advance_status')));
+    await tester.pumpAndSettle();
+    expect(store.findOrder(105)!.status, OrderStatus.completed);
+    expect(find.byKey(const Key('advance_status')), findsNothing);
+    expect(find.byKey(const Key('cancel_order')), findsNothing);
+  });
+
+  testWidgets('OrderDetailsScreen: staff cancels a ready order', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: OrderDetailsScreen(store: store, orderNumber: 104, byStaff: true),
+      ),
+    );
+    await tester.tap(find.byKey(const Key('cancel_order')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Да, отменить'));
+    await tester.pumpAndSettle();
+    expect(store.findOrder(104)!.status, OrderStatus.cancelled);
+  });
+
+  testWidgets('OrderDetailsScreen: customer has no next step button', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: OrderDetailsScreen(
+          store: store,
+          orderNumber: 106,
+          byStaff: false,
+        ),
+      ),
+    );
+    expect(find.byKey(const Key('advance_status')), findsNothing);
+  });
 }

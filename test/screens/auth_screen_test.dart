@@ -115,4 +115,37 @@ void main() {
     expect(find.byKey(const Key('auth_submit')), findsOneWidget);
     expect(find.text('Багет французский'), findsNothing);
   });
+
+  testWidgets('AuthScreen: admin login opens the staff panel', (tester) async {
+    await tester.pumpWidget(KorochkaApp(store: store));
+    await tester.enterText(
+      find.byKey(const Key('phone_field')),
+      '+7 999 000-00-00',
+    );
+    await tester.enterText(find.byKey(const Key('password_field')), 'admin');
+    await tester.ensureVisible(find.byKey(const Key('auth_submit')));
+    await tester.tap(find.byKey(const Key('auth_submit')));
+    await tester.pumpAndSettle();
+    expect(find.text('Очередь заказов'), findsOneWidget);
+    expect(find.text('Багет французский'), findsNothing);
+  });
+
+  testWidgets('AuthScreen: customer login does not open the staff panel', (
+    tester,
+  ) async {
+    store.registerAccount(
+      name: 'Лики',
+      phone: '89001234567',
+      password: '1234',
+    );
+    store.logoutAccount();
+    await tester.pumpWidget(KorochkaApp(store: store));
+    await tester.enterText(find.byKey(const Key('phone_field')), '89001234567');
+    await tester.enterText(find.byKey(const Key('password_field')), '1234');
+    await tester.ensureVisible(find.byKey(const Key('auth_submit')));
+    await tester.tap(find.byKey(const Key('auth_submit')));
+    await tester.pumpAndSettle();
+    expect(find.text('Очередь заказов'), findsNothing);
+    expect(find.text('Багет французский'), findsOneWidget);
+  });
 }

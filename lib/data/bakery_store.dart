@@ -12,6 +12,16 @@ import 'package:korochka/models/product.dart';
 
 const int maxQuantityPerItem = 20;
 
+enum StaffOrdersFilter {
+  active('Активные'),
+  done('Завершённые'),
+  all('Все');
+
+  const StaffOrdersFilter(this.title);
+
+  final String title;
+}
+
 class BakeryStore extends ChangeNotifier {
   BakeryStore({DateTime? now}) : _fixedNow = now {
     _orders.addAll(seedOrders(this.now));
@@ -159,6 +169,26 @@ class BakeryStore extends ChangeNotifier {
     return orders
         .where((order) => order.customerPhone == account.phone)
         .toList();
+  }
+
+  List<Order> listStaffOrders(StaffOrdersFilter filter) {
+    final orders = <Order>[];
+    for (final order in _orders) {
+      if (filter == StaffOrdersFilter.active && order.status.isFinal) {
+        continue;
+      }
+      if (filter == StaffOrdersFilter.done && !order.status.isFinal) {
+        continue;
+      }
+      orders.add(order);
+    }
+    orders.sort((first, second) {
+      if (first.pickupTime != second.pickupTime) {
+        return first.pickupTime.compareTo(second.pickupTime);
+      }
+      return first.number.compareTo(second.number);
+    });
+    return orders;
   }
 
   Order? findOrder(int number) {
