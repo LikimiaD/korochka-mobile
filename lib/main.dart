@@ -14,22 +14,31 @@ class KorochkaApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Корочка',
-      theme: buildAppTheme(),
-      debugShowCheckedModeBanner: false,
-      builder: (context, child) {
-        return ColoredBox(
-          color: Theme.of(context).colorScheme.surface,
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: phoneMaxWidth),
-              child: child,
-            ),
-          ),
-        );
-      },
-      home: AuthScreen(store: store),
+    final lightTheme = buildAppTheme();
+    final darkTheme = buildAppTheme(brightness: Brightness.dark);
+    return ListenableBuilder(
+      listenable: store,
+      builder: (context, child) => MaterialApp(
+        title: 'Корочка',
+        theme: lightTheme,
+        darkTheme: darkTheme,
+        themeMode: store.themeMode,
+        debugShowCheckedModeBanner: false,
+        builder: _buildPhoneFrame,
+        home: AuthScreen(store: store),
+      ),
+    );
+  }
+
+  Widget _buildPhoneFrame(BuildContext context, Widget? child) {
+    return ColoredBox(
+      color: Theme.of(context).colorScheme.surface,
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: phoneMaxWidth),
+          child: child,
+        ),
+      ),
     );
   }
 }

@@ -11,26 +11,30 @@ class ProductImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final plate = scheme.surfaceBright;
     return Container(
       width: size,
       height: size,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: scheme.surfaceContainerLowest,
+        color: plate,
         borderRadius: BorderRadius.circular(AppRadius.photo),
       ),
-      child: Image.asset(
-        'assets/images/product_${product.id}.jpg',
-        fit: BoxFit.contain,
-        color: product.isAvailable ? null : Colors.grey,
-        colorBlendMode: BlendMode.saturation,
-        errorBuilder: (context, error, stackTrace) {
-          return Icon(
-            _findCategoryIcon(),
-            size: size / 2,
-            color: scheme.onSurfaceVariant,
-          );
-        },
+      child: ColorFiltered(
+        colorFilter: ColorFilter.mode(plate, BlendMode.multiply),
+        child: Image.asset(
+          'assets/images/product_${product.id}.jpg',
+          fit: BoxFit.contain,
+          color: product.isAvailable ? null : Colors.grey,
+          colorBlendMode: BlendMode.saturation,
+          errorBuilder: (context, error, stackTrace) {
+            return Icon(
+              _findCategoryIcon(),
+              size: size / 2,
+              color: scheme.onSurfaceVariant,
+            );
+          },
+        ),
       ),
     );
   }

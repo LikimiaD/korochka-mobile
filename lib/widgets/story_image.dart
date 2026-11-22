@@ -9,17 +9,16 @@ class StoryImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     return Image.asset(
       'assets/images/${story.image}.jpg',
       fit: BoxFit.cover,
       errorBuilder: (context, error, stackTrace) {
         return ColoredBox(
-          color: scheme.onSurfaceVariant,
+          color: Colors.black54,
           child: Icon(
             Icons.photo_camera_outlined,
             size: iconSize,
-            color: scheme.surface,
+            color: Colors.white70,
           ),
         );
       },

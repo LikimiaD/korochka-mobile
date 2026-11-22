@@ -269,6 +269,25 @@ void main() {
     expect(find.text('Мария'), findsOneWidget);
   });
 
+  testWidgets('StoryScreen: same colors in the dark theme', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(brightness: Brightness.dark),
+        home: StoryScreen(
+          store: store,
+          product: store.findProduct(5)!,
+          stories: store.listStories(5),
+        ),
+      ),
+    );
+    expect(tester.widget<Text>(find.text('М')).style!.color, Colors.black);
+    expect(tester.widget<Text>(find.text('Мария')).style!.color, Colors.white);
+    expect(
+      tester.widget<Text>(find.text('Мой завтрак по пятницам')).style!.color,
+      Colors.white,
+    );
+  });
+
   testWidgets('StoryScreen: opens from the given story', (tester) async {
     await tester.pumpWidget(
       MaterialApp(

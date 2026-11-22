@@ -1,23 +1,5 @@
+import 'package:korochka/theme_colors.dart';
 import 'package:material_ui/material_ui.dart';
-
-class AppColors {
-  static const primary = Color(0xFF2B2A27);
-  static const onPrimary = Color(0xFFFFFFFF);
-  static const accent = Color(0xFFFF5A1F);
-  static const background = Color(0xFFEEF1F6);
-  static const surface = Color(0xFFFFFFFF);
-  static const text = Color(0xFF2B2A27);
-  static const textMuted = Color(0xFF7A776F);
-  static const outline = Color(0xFFE3E6EC);
-  static const error = Color(0xFFC62828);
-  static const glowHot = Color(0xFFFF8A3D);
-  static const glowSoft = Color(0xFFFFD9B0);
-  static const statusCreated = Color(0xFF1565C0);
-  static const statusInProgress = Color(0xFFEF6C00);
-  static const statusReady = Color(0xFF2E7D32);
-  static const statusCompleted = Color(0xFF616161);
-  static const statusCancelled = Color(0xFFC62828);
-}
 
 class AppSpacing {
   static const double xs = 4;
@@ -57,39 +39,24 @@ class AppTextStyles {
   );
 }
 
-ThemeData buildAppTheme() {
+ThemeData buildAppTheme({Brightness brightness = Brightness.light}) {
   const fieldCorners = BorderRadius.all(Radius.circular(AppRadius.field));
-  final glass = AppColors.surface.withValues(alpha: glassOpacity);
-  final rim = BorderSide(
-    color: AppColors.surface.withValues(alpha: glassRimOpacity),
-  );
+  final scheme = buildColorScheme(brightness);
+  final plate = scheme.surfaceContainerLowest;
+  final glass = plate.withValues(alpha: glassOpacity);
+  final rim = BorderSide(color: plate.withValues(alpha: glassRimOpacity));
   return ThemeData(
-    colorScheme: const ColorScheme.light(
-      primary: AppColors.primary,
-      onPrimary: AppColors.onPrimary,
-      secondary: AppColors.primary,
-      onSecondary: AppColors.onPrimary,
-      tertiary: AppColors.accent,
-      onTertiary: AppColors.onPrimary,
-      surface: AppColors.background,
-      onSurface: AppColors.text,
-      onSurfaceVariant: AppColors.textMuted,
-      surfaceContainerLowest: AppColors.surface,
-      outline: AppColors.outline,
-      outlineVariant: AppColors.outline,
-      error: AppColors.error,
-      onErrorContainer: AppColors.error,
-    ),
-    textTheme: _buildTextTheme(),
+    colorScheme: scheme,
+    textTheme: _buildTextTheme(scheme),
     appBarTheme: const AppBarThemeData(
       backgroundColor: Colors.transparent,
       scrolledUnderElevation: 0,
       centerTitle: false,
     ),
-    cardTheme: const CardThemeData(
-      color: AppColors.surface,
+    cardTheme: CardThemeData(
+      color: plate,
       elevation: 0,
-      shape: RoundedRectangleBorder(
+      shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.all(Radius.circular(AppRadius.plate)),
       ),
     ),
@@ -104,7 +71,7 @@ ThemeData buildAppTheme() {
         shape: const StadiumBorder(),
         minimumSize: const Size.fromHeight(56),
         backgroundColor: glass,
-        foregroundColor: AppColors.text,
+        foregroundColor: scheme.onSurface,
         side: rim,
       ),
     ),
@@ -119,53 +86,53 @@ ThemeData buildAppTheme() {
         shape: const StadiumBorder(),
         side: rim,
         backgroundColor: glass,
-        foregroundColor: AppColors.text,
-        selectedBackgroundColor: AppColors.primary,
-        selectedForegroundColor: AppColors.onPrimary,
+        foregroundColor: scheme.onSurface,
+        selectedBackgroundColor: scheme.primary,
+        selectedForegroundColor: scheme.onPrimary,
       ),
     ),
     inputDecorationTheme: InputDecorationThemeData(
       filled: true,
       fillColor: glass,
       border: const OutlineInputBorder(borderRadius: fieldCorners),
-      enabledBorder: const OutlineInputBorder(
+      enabledBorder: OutlineInputBorder(
         borderRadius: fieldCorners,
-        borderSide: BorderSide(color: AppColors.outline),
+        borderSide: BorderSide(color: scheme.outline),
       ),
       floatingLabelBehavior: FloatingLabelBehavior.always,
       errorMaxLines: 2,
     ),
-    snackBarTheme: const SnackBarThemeData(
+    snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
-      backgroundColor: AppColors.surface,
-      contentTextStyle: TextStyle(color: AppColors.text, fontSize: 16),
-      shape: StadiumBorder(),
+      backgroundColor: scheme.surfaceBright,
+      contentTextStyle: const TextStyle(color: AppColors.text, fontSize: 16),
+      shape: const StadiumBorder(),
     ),
-    dialogTheme: const DialogThemeData(
-      backgroundColor: AppColors.surface,
-      shape: RoundedRectangleBorder(
+    dialogTheme: DialogThemeData(
+      backgroundColor: plate,
+      shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.all(Radius.circular(AppRadius.sheet)),
       ),
     ),
-    bottomSheetTheme: const BottomSheetThemeData(
-      backgroundColor: AppColors.background,
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: scheme.surface,
       showDragHandle: true,
-      shape: RoundedRectangleBorder(
+      shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(AppRadius.sheet),
         ),
       ),
     ),
-    navigationBarTheme: const NavigationBarThemeData(
+    navigationBarTheme: NavigationBarThemeData(
       height: 68,
       backgroundColor: Colors.transparent,
-      indicatorColor: AppColors.surface,
-      iconTheme: WidgetStatePropertyAll(IconThemeData(color: AppColors.text)),
+      indicatorColor: plate,
+      iconTheme: WidgetStatePropertyAll(IconThemeData(color: scheme.onSurface)),
     ),
   );
 }
 
-TextTheme _buildTextTheme() {
+TextTheme _buildTextTheme(ColorScheme scheme) {
   return TextTheme(
     displaySmall: _buildDisplayStyle(40),
     headlineMedium: _buildDisplayStyle(30),
@@ -175,7 +142,7 @@ TextTheme _buildTextTheme() {
     titleMedium: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
     bodyLarge: const TextStyle(fontSize: 16),
     bodyMedium: AppTextStyles.body,
-    bodySmall: const TextStyle(fontSize: 13, color: AppColors.textMuted),
+    bodySmall: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
     labelLarge: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
   );
 }

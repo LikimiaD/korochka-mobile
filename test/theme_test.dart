@@ -12,6 +12,55 @@ void main() {
     expect(scheme.onSurfaceVariant, const Color(0xFF7A776F));
   });
 
+  test('buildAppTheme: light colors', () {
+    final theme = buildAppTheme(brightness: Brightness.light);
+    final scheme = theme.colorScheme;
+    expect(theme.brightness, Brightness.light);
+    expect(scheme, buildAppTheme().colorScheme);
+    expect(scheme.surface, const Color(0xFFEEF1F6));
+    expect(scheme.onSurface, const Color(0xFF2B2A27));
+    expect(scheme.onSurfaceVariant, const Color(0xFF7A776F));
+    expect(scheme.primary, const Color(0xFF2B2A27));
+    expect(scheme.onPrimary, const Color(0xFFFFFFFF));
+    expect(scheme.surfaceContainerLowest, const Color(0xFFFFFFFF));
+    expect(scheme.surfaceBright, const Color(0xFFFFFFFF));
+  });
+
+  test('buildAppTheme: dark colors', () {
+    final theme = buildAppTheme(brightness: Brightness.dark);
+    final scheme = theme.colorScheme;
+    expect(theme.brightness, Brightness.dark);
+    expect(scheme.surface, const Color(0xFF14100D));
+    expect(scheme.onSurface, const Color(0xFFF6EFE6));
+    expect(scheme.onSurfaceVariant, const Color(0xFFA39C94));
+    expect(scheme.primary, const Color(0xFFFF5A1F));
+    expect(scheme.onPrimary, const Color(0xFF2B2A27));
+    expect(scheme.tertiary, const Color(0xFFFF5A1F));
+    expect(scheme.secondary, const Color(0xFFF6EFE6));
+    expect(scheme.onSecondary, const Color(0xFF2B2A27));
+    expect(scheme.surfaceBright, const Color(0xFFF6EFE6));
+    expect(scheme.surfaceContainerLowest.computeLuminance(), lessThan(0.1));
+  });
+
+  test('buildAppTheme: dark parts follow the dark colors', () {
+    final theme = buildAppTheme(brightness: Brightness.dark);
+    final scheme = theme.colorScheme;
+    final segment = theme.segmentedButtonTheme.style!;
+    final selected = {WidgetState.selected};
+    expect(segment.backgroundColor!.resolve(selected), scheme.primary);
+    expect(segment.foregroundColor!.resolve(selected), scheme.onPrimary);
+    expect(segment.foregroundColor!.resolve({}), scheme.onSurface);
+    expect(theme.cardTheme.color, scheme.surfaceContainerLowest);
+    expect(theme.dialogTheme.backgroundColor, scheme.surfaceContainerLowest);
+    expect(theme.bottomSheetTheme.backgroundColor, scheme.surface);
+    expect(theme.textTheme.bodySmall!.color, scheme.onSurfaceVariant);
+    expect(theme.textTheme.titleLarge!.color, scheme.onSurface);
+    expect(
+      theme.inputDecorationTheme.enabledBorder!.borderSide.color,
+      scheme.outline,
+    );
+  });
+
   test('buildAppTheme: bottom sheet has the background color', () {
     final theme = buildAppTheme();
     expect(theme.bottomSheetTheme.backgroundColor, theme.colorScheme.surface);

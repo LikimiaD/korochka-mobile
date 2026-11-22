@@ -9,6 +9,7 @@ import 'package:korochka/screens/my_orders_screen.dart';
 import 'package:korochka/screens/product_screen.dart';
 import 'package:korochka/screens/profile_screen.dart';
 import 'package:korochka/screens/security_screen.dart';
+import 'package:korochka/screens/theme_sheet.dart';
 import 'package:korochka/theme.dart';
 import 'package:korochka/widgets/avatar_view.dart';
 import 'package:korochka/widgets/order_tracker.dart';
@@ -101,6 +102,42 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(AvatarSheet), findsNothing);
     expect(tester.widget<AvatarView>(avatar).avatar, Avatar.cup);
+  });
+
+  testWidgets('ProfileScreen: theme row', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: Scaffold(body: ProfileScreen(store: store)),
+      ),
+    );
+    await tester.drag(find.byType(ListView), const Offset(0, -2000));
+    await tester.pumpAndSettle();
+    expect(find.text('Тема'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('open_theme')),
+        matching: find.text('Светлая'),
+      ),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byKey(const Key('open_theme')));
+    await tester.pumpAndSettle();
+    expect(find.byType(ThemeSheet), findsOneWidget);
+    await tester.tap(find.byKey(const Key('theme_dark')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Готово'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ThemeSheet), findsNothing);
+    expect(store.themeMode, ThemeMode.dark);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('open_theme')),
+        matching: find.text('Тёмная'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('ProfileScreen: security row', (tester) async {

@@ -51,4 +51,26 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.byIcon(Icons.shopping_bag_outlined), findsOneWidget);
   });
+
+  testWidgets('AppIllustration: fallback icon in the dark theme', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      DefaultAssetBundle(
+        bundle: EmptyAssetBundle(),
+        child: MaterialApp(
+          theme: buildAppTheme(brightness: Brightness.dark),
+          home: const Scaffold(
+            body: AppIllustration(
+              name: 'glass_bag',
+              fallbackIcon: Icons.shopping_bag_outlined,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final icon = tester.widget<Icon>(find.byIcon(Icons.shopping_bag_outlined));
+    expect(icon.color, const Color(0xFFA39C94));
+  });
 }

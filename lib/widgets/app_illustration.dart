@@ -1,4 +1,3 @@
-import 'package:korochka/theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AppIllustration extends StatelessWidget {
@@ -15,12 +14,13 @@ class AppIllustration extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
     return Image.asset(
       'assets/images/$name.png',
       width: size,
       height: size,
       errorBuilder: (context, error, stackTrace) {
-        return Icon(fallbackIcon, size: 64, color: AppColors.textMuted);
+        return Icon(fallbackIcon, size: 64, color: muted);
       },
     );
   }

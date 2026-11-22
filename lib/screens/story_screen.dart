@@ -163,7 +163,10 @@ class _StoryScreenState extends State<StoryScreen> {
       children: [
         CircleAvatar(
           backgroundColor: Colors.white,
-          child: Text(story.authorName[0], style: text.titleSmall),
+          child: Text(
+            story.authorName[0],
+            style: text.titleSmall?.copyWith(color: Colors.black),
+          ),
         ),
         Expanded(
           child: Text(

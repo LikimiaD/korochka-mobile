@@ -1,5 +1,6 @@
 import 'package:korochka/models/order.dart';
 import 'package:korochka/theme.dart';
+import 'package:korochka/theme_colors.dart';
 import 'package:material_ui/material_ui.dart';
 
 class StatusChip extends StatelessWidget {
@@ -9,19 +10,21 @@ class StatusChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final color = _findStatusColor();
+    final tint = color.withValues(alpha: 0.12);
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.s,
         vertical: AppSpacing.xs,
       ),
       decoration: ShapeDecoration(
-        color: color.withValues(alpha: 0.12),
+        color: Color.alphaBlend(tint, theme.colorScheme.surfaceBright),
         shape: const StadiumBorder(),
       ),
       child: Text(
         status.title,
-        style: Theme.of(context).textTheme.labelMedium?.copyWith(color: color),
+        style: theme.textTheme.labelMedium?.copyWith(color: color),
       ),
     );
   }

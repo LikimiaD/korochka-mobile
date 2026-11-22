@@ -1,5 +1,6 @@
 import 'package:korochka/data/bakery_store.dart';
 import 'package:korochka/data/loyalty.dart';
+import 'package:korochka/format/theme_mode.dart';
 import 'package:korochka/models/order.dart';
 import 'package:korochka/models/product.dart';
 import 'package:korochka/screens/auth_screen.dart';
@@ -8,6 +9,7 @@ import 'package:korochka/screens/my_orders_screen.dart';
 import 'package:korochka/screens/order_details_screen.dart';
 import 'package:korochka/screens/product_screen.dart';
 import 'package:korochka/screens/security_screen.dart';
+import 'package:korochka/screens/theme_sheet.dart';
 import 'package:korochka/theme.dart';
 import 'package:korochka/widgets/app_illustration.dart';
 import 'package:korochka/widgets/glow_background.dart';
@@ -32,6 +34,14 @@ class ProfileScreen extends StatelessWidget {
       context: context,
       isScrollControlled: true,
       builder: (context) => AvatarSheet(store: store),
+    );
+  }
+
+  void _openThemeSheet(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => ThemeSheet(store: store),
     );
   }
 
@@ -100,6 +110,8 @@ class ProfileScreen extends StatelessWidget {
         _buildNews(context),
         const SizedBox(height: AppSpacing.l),
         ProfileMenu(
+          themeTitle: formatThemeMode(store.themeMode),
+          onTheme: () => _openThemeSheet(context),
           onSecurity: () => _openScreen(context, SecurityScreen(store: store)),
           onLogout: () => _logout(context),
         ),

@@ -1,6 +1,5 @@
 import 'dart:math';
 
-import 'package:flutter/foundation.dart';
 import 'package:korochka/data/seed_accounts.dart';
 import 'package:korochka/data/seed_news.dart';
 import 'package:korochka/data/seed_orders.dart';
@@ -15,6 +14,7 @@ import 'package:korochka/models/order.dart';
 import 'package:korochka/models/product.dart';
 import 'package:korochka/models/review.dart';
 import 'package:korochka/models/story.dart';
+import 'package:material_ui/material_ui.dart';
 
 const int maxQuantityPerItem = 20;
 
@@ -43,8 +43,16 @@ class BakeryStore extends ChangeNotifier {
   final List<Story> _stories = seedStories();
   final List<News> news = seedNews();
   Account? _currentAccount;
+  ThemeMode _themeMode = ThemeMode.light;
 
   DateTime get now => _fixedNow ?? DateTime.now();
+
+  ThemeMode get themeMode => _themeMode;
+
+  void setThemeMode(ThemeMode mode) {
+    _themeMode = mode;
+    notifyListeners();
+  }
 
   Account? get currentAccount => _currentAccount;
 

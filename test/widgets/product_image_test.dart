@@ -131,4 +131,42 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.byIcon(Icons.local_cafe), findsOneWidget);
   });
+
+  testWidgets('ProductImage: light plate in the dark theme', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(brightness: Brightness.dark),
+        home: ProductImage(product: store.findProduct(1)!, size: 72),
+      ),
+    );
+    final plate = tester.widget<Container>(
+      find.descendant(
+        of: find.byType(ProductImage),
+        matching: find.byType(Container),
+      ),
+    );
+    final decoration = plate.decoration as BoxDecoration;
+    expect(decoration.color, const Color(0xFFF6EFE6));
+  });
+
+  testWidgets('ProductImage: white photo background takes the plate color', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(brightness: Brightness.dark),
+        home: ProductImage(product: store.findProduct(1)!, size: 72),
+      ),
+    );
+    final filtered = tester.widget<ColorFiltered>(
+      find.descendant(
+        of: find.byType(ProductImage),
+        matching: find.byType(ColorFiltered),
+      ),
+    );
+    expect(
+      filtered.colorFilter,
+      const ColorFilter.mode(Color(0xFFF6EFE6), BlendMode.multiply),
+    );
+  });
 }

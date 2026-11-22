@@ -1,4 +1,4 @@
-import 'package:korochka/theme.dart';
+import 'package:korochka/theme_colors.dart';
 import 'package:material_ui/material_ui.dart';
 
 class GlowBackground extends StatelessWidget {
@@ -9,16 +9,19 @@ class GlowBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    var hot = AppColors.glowHot;
+    var soft = AppColors.glowSoft;
+    if (scheme.brightness == Brightness.dark) {
+      hot = AppColors.darkGlowHot;
+      soft = AppColors.darkGlowSoft;
+    }
     return DecoratedBox(
       decoration: BoxDecoration(
         gradient: RadialGradient(
           center: glow,
           radius: 0.9,
-          colors: [
-            AppColors.glowHot,
-            AppColors.glowSoft,
-            Theme.of(context).colorScheme.surface,
-          ],
+          colors: [hot, soft, scheme.surface],
           stops: const [0, 0.35, 1],
         ),
       ),

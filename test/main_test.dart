@@ -24,4 +24,21 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.getSize(find.byType(AuthScreen)).width, 390);
   });
+
+  testWidgets('KorochkaApp: switches to the dark theme', (tester) async {
+    final store = BakeryStore(now: DateTime(2026, 11, 16, 10, 0));
+    await tester.pumpWidget(KorochkaApp(store: store));
+    await tester.pumpAndSettle();
+    final screen = tester.element(find.byType(AuthScreen));
+    expect(Theme.of(screen).brightness, Brightness.light);
+
+    store.setThemeMode(ThemeMode.dark);
+    await tester.pumpAndSettle();
+    expect(Theme.of(screen).brightness, Brightness.dark);
+    expect(Theme.of(screen).colorScheme.surface, const Color(0xFF14100D));
+
+    store.setThemeMode(ThemeMode.light);
+    await tester.pumpAndSettle();
+    expect(Theme.of(screen).brightness, Brightness.light);
+  });
 }
