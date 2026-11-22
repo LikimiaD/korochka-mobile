@@ -76,7 +76,7 @@ void main() {
     await tester.tap(find.byKey(const Key('advance_status')));
     await tester.pumpAndSettle();
     expect(store.findOrder(106)!.status, OrderStatus.completed);
-    await tester.tap(find.byTooltip('Back'));
+    await tester.tap(find.byTooltip('Назад'));
     await tester.pumpAndSettle();
 
     await tester.tap(

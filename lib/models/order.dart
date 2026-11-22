@@ -109,4 +109,6 @@ class Order {
     }
     return sum;
   }
+
+  int get pickupCode => 100 + number * 37 % 900;
 }

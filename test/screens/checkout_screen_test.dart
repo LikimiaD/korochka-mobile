@@ -4,6 +4,8 @@ import 'package:korochka/models/order.dart';
 import 'package:korochka/screens/checkout_screen.dart';
 import 'package:korochka/screens/customer_home.dart';
 import 'package:korochka/theme.dart';
+import 'package:korochka/widgets/app_illustration.dart';
+import 'package:korochka/widgets/glass_panel.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -20,7 +22,7 @@ void main() {
     store.addCartItem(store.findProduct(12)!);
   });
 
-  testWidgets('CheckoutScreen: shows recipient and first slot', (tester) async {
+  testWidgets('CheckoutScreen: shows recipient and total', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: buildAppTheme(),
@@ -29,10 +31,51 @@ void main() {
     );
     expect(find.text('Оформление заказа'), findsOneWidget);
     expect(find.text('Получатель: Лики, +79001234567'), findsOneWidget);
-    expect(find.text('сегодня, 10:30'), findsWidgets);
+    expect(find.text('Время самовывоза'), findsOneWidget);
+    expect(find.text('Оплата при получении'), findsOneWidget);
     expect(find.text('Итого: 420 ₽'), findsOneWidget);
+    expect(
+      find.ancestor(
+        of: find.byKey(const Key('confirm_order')),
+        matching: find.byType(GlassPanel),
+      ),
+      findsOneWidget,
+    );
     expect(find.byKey(const Key('name_field')), findsNothing);
     expect(find.byKey(const Key('phone_field')), findsNothing);
+    expect(find.byKey(const Key('slot_field')), findsNothing);
+  });
+
+  testWidgets('CheckoutScreen: first slot is selected', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: CheckoutScreen(store: store),
+      ),
+    );
+    expect(find.text('сегодня, 10:30'), findsOneWidget);
+    final first = tester.widget<ChoiceChip>(find.byKey(const Key('slot_1030')));
+    expect(first.selected, isTrue);
+    final second = tester.widget<ChoiceChip>(
+      find.byKey(const Key('slot_1100')),
+    );
+    expect(second.selected, isFalse);
+  });
+
+  testWidgets('CheckoutScreen: selecting a slot', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: CheckoutScreen(store: store),
+      ),
+    );
+    await tester.tap(find.byKey(const Key('slot_1100')));
+    await tester.pumpAndSettle();
+    expect(find.text('сегодня, 11:00'), findsOneWidget);
+    expect(find.text('сегодня, 10:30'), findsNothing);
+    await tester.tap(find.byKey(const Key('confirm_order')));
+    await tester.pumpAndSettle();
+    expect(store.findOrder(106)!.pickupTime, DateTime(2026, 11, 16, 11, 0));
   });
 
   testWidgets('CheckoutScreen: confirmation creates order and opens orders', (
@@ -63,6 +106,13 @@ void main() {
       ),
       findsOneWidget,
     );
+    final picture = tester.widget<AppIllustration>(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(AppIllustration),
+      ),
+    );
+    expect(picture.name, 'glass_croissant');
     expect(store.orders.length, 6);
     expect(store.cart, isEmpty);
     await tester.tap(find.text('К моим заказам'));
@@ -80,9 +130,7 @@ void main() {
         home: CheckoutScreen(store: store),
       ),
     );
-    await tester.tap(find.byKey(const Key('slot_field')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('сегодня, 11:00 · тёплым из печи').last);
+    await tester.tap(find.byKey(const Key('slot_1100')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Наличными'));
     await tester.pumpAndSettle();
@@ -109,10 +157,46 @@ void main() {
       find.text('Отмечены слоты, когда выпечка только из печи'),
       findsOneWidget,
     );
-    await tester.tap(find.byKey(const Key('slot_field')));
-    await tester.pumpAndSettle();
-    expect(find.text('сегодня, 11:00 · тёплым из печи'), findsWidgets);
-    expect(find.text('сегодня, 12:00 · тёплым из печи'), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('slot_1100')),
+        matching: find.text('тёплым из печи'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('slot_1030')),
+        matching: find.text('тёплым из печи'),
+      ),
+      findsNothing,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('slot_1200')),
+        matching: find.text('тёплым из печи'),
+      ),
+      findsNothing,
+    );
+  });
+
+  testWidgets('CheckoutScreen: tomorrow when today is over', (tester) async {
+    final evening = BakeryStore(now: DateTime(2026, 11, 16, 20, 30));
+    evening.registerAccount(
+      name: 'Лики',
+      phone: '89001234567',
+      password: '1234',
+    );
+    evening.addCartItem(evening.findProduct(5)!);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: CheckoutScreen(store: evening),
+      ),
+    );
+    expect(find.text('завтра, 08:00'), findsOneWidget);
+    expect(find.byKey(const Key('slot_0800')), findsOneWidget);
+    expect(find.textContaining('сегодня'), findsNothing);
   });
 
   testWidgets('CheckoutScreen: no overflow at width 320', (tester) async {
@@ -127,10 +211,9 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    await tester.tap(find.byKey(const Key('slot_field')));
+    await tester.tap(find.byKey(const Key('slot_1100')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('сегодня, 11:00 · тёплым из печи').last);
-    await tester.pumpAndSettle();
+    expect(find.text('сегодня, 11:00'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -146,5 +229,6 @@ void main() {
       find.text('Отмечены слоты, когда выпечка только из печи'),
       findsNothing,
     );
+    expect(find.text('тёплым из печи'), findsNothing);
   });
 }

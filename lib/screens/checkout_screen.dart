@@ -5,6 +5,11 @@ import 'package:korochka/format/datetime.dart';
 import 'package:korochka/format/price.dart';
 import 'package:korochka/models/order.dart';
 import 'package:korochka/theme.dart';
+import 'package:korochka/widgets/glass_icon_button.dart';
+import 'package:korochka/widgets/glass_panel.dart';
+import 'package:korochka/widgets/glow_background.dart';
+import 'package:korochka/widgets/order_placed_dialog.dart';
+import 'package:korochka/widgets/slot_chips.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CheckoutScreen extends StatefulWidget {
@@ -39,24 +44,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     if (order == null) {
       return;
     }
-    final pickup = formatPickup(order.pickupTime, store.now);
-    final total = formatPrice(order.total);
     await showDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder: (context) => AlertDialog(
-        title: Text('Спасибо, ${order.customerName}!'),
-        content: Text(
-          'Заказ №${order.number} принят. Ждём вас $pickup. '
-          'К оплате при получении: $total.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('К моим заказам'),
-          ),
-        ],
-      ),
+      builder: (context) => OrderPlacedDialog(order: order, now: store.now),
     );
     if (!mounted) {
       return;
@@ -71,70 +62,97 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     if (account == null) {
       return const Scaffold();
     }
-    final slots = listPickupSlots(store.now);
     return Scaffold(
-      appBar: AppBar(title: const Text('Оформление заказа')),
-      body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.l),
-        children: [
-          Text('Получатель: ${account.name}, ${account.phone}'),
-          const SizedBox(height: AppSpacing.xl),
-          _buildSlotField(slots),
-          if (slots.any((slot) => isWarmSlot(slot, store.cart)))
-            const Padding(
-              padding: EdgeInsets.only(top: AppSpacing.xs),
-              child: Text(
-                'Отмечены слоты, когда выпечка только из печи',
-                style: AppTextStyles.caption,
-              ),
-            ),
-          const SizedBox(height: AppSpacing.xl),
-          const Text('Оплата при получении', style: AppTextStyles.caption),
-          const SizedBox(height: AppSpacing.s),
-          _buildPaymentSwitch(),
-          const SizedBox(height: AppSpacing.xl),
-          TextField(
-            key: const Key('comment_field'),
-            maxLength: 200,
-            decoration: const InputDecoration(
-              labelText: 'Комментарий (необязательно)',
-            ),
-            onChanged: (value) => _comment = value,
+      extendBody: true,
+      extendBodyBehindAppBar: true,
+      appBar: AppBar(
+        leading: Center(
+          child: GlassIconButton(
+            icon: Icons.arrow_back_ios_new,
+            tooltip: 'Назад',
+            onPressed: () => Navigator.pop(context),
           ),
-        ],
+        ),
+        title: const FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text('Оформление заказа'),
+        ),
+      ),
+      body: GlowBackground(
+        glow: const Alignment(0, -0.5),
+        child: ListView(children: _buildForm(account.name, account.phone)),
       ),
       bottomNavigationBar: _buildSummary(),
     );
   }
 
-  String _formatSlot(DateTime slot) {
-    final label = formatPickup(slot, widget.store.now);
-    if (isWarmSlot(slot, widget.store.cart)) {
-      return '$label · тёплым из печи';
-    }
-    return label;
+  List<Widget> _buildForm(String name, String phone) {
+    final store = widget.store;
+    final text = Theme.of(context).textTheme;
+    final slots = listPickupSlots(store.now);
+    final selected = _findSelectedSlot(slots);
+    return [
+      _buildBlock(
+        GlassPanel(
+          child: Text('Получатель: $name, $phone', style: text.titleMedium),
+        ),
+      ),
+      _buildBlock(
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: AppSpacing.s,
+          children: [
+            Text('Время самовывоза', style: text.titleLarge),
+            Text(formatPickup(selected, store.now)),
+          ],
+        ),
+      ),
+      SlotChips(
+        slots: slots,
+        selected: selected,
+        cart: store.cart,
+        onSelected: (slot) => setState(() => _chosenSlot = slot),
+      ),
+      if (slots.any((slot) => isWarmSlot(slot, store.cart)))
+        _buildBlock(
+          Text(
+            'Отмечены слоты, когда выпечка только из печи',
+            style: text.bodySmall,
+          ),
+        ),
+      const SizedBox(height: AppSpacing.s),
+      _buildBlock(Text('Оплата при получении', style: text.titleLarge)),
+      _buildBlock(_buildPaymentSwitch()),
+      _buildBlock(
+        TextField(
+          key: const Key('comment_field'),
+          maxLength: 200,
+          maxLines: 3,
+          decoration: const InputDecoration(
+            hintText: 'Комментарий (необязательно)',
+          ),
+          onChanged: (value) => _comment = value,
+        ),
+      ),
+    ];
   }
 
-  Widget _buildSlotField(List<DateTime> slots) {
-    return DropdownButtonFormField<DateTime>(
-      key: const Key('slot_field'),
-      isExpanded: true,
-      initialValue: _findSelectedSlot(slots),
-      decoration: const InputDecoration(labelText: 'Время самовывоза'),
-      items: [
-        for (final slot in slots)
-          DropdownMenuItem(value: slot, child: Text(_formatSlot(slot))),
-      ],
-      onChanged: (slot) {
-        setState(() {
-          _chosenSlot = slot;
-        });
-      },
+  Widget _buildBlock(Widget child) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.l,
+        0,
+        AppSpacing.l,
+        AppSpacing.m,
+      ),
+      child: child,
     );
   }
 
   Widget _buildPaymentSwitch() {
     return SegmentedButton(
+      showSelectedIcon: false,
       segments: [
         for (final method in PaymentMethod.values)
           ButtonSegment(value: method, label: Text(method.shortTitle)),
@@ -150,17 +168,22 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
   Widget _buildSummary() {
     return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.l),
+      minimum: const EdgeInsets.fromLTRB(
+        AppSpacing.l,
+        0,
+        AppSpacing.l,
+        AppSpacing.s,
+      ),
+      child: GlassPanel(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: AppSpacing.m,
           children: [
             Text(
               'Итого: ${formatPrice(widget.store.cartTotal)}',
-              style: AppTextStyles.price,
+              style: Theme.of(context).textTheme.titleLarge,
             ),
-            const SizedBox(height: AppSpacing.m),
             FilledButton(
               key: const Key('confirm_order'),
               onPressed: _confirmOrder,

@@ -103,4 +103,53 @@ void main() {
     expect(order.status, OrderStatus.created);
     expect(order.comment, '');
   });
+
+  test('Order.pickupCode', () {
+    final order = Order(
+      number: 106,
+      items: const [],
+      customerName: 'Лики',
+      customerPhone: '+79001234567',
+      pickupTime: DateTime(2026, 11, 16, 14, 30),
+      paymentMethod: PaymentMethod.card,
+      createdAt: DateTime(2026, 11, 16, 10, 0),
+    );
+    expect(order.pickupCode, 422);
+    final first = Order(
+      number: 1,
+      items: const [],
+      customerName: 'Лики',
+      customerPhone: '+79001234567',
+      pickupTime: DateTime(2026, 11, 16, 14, 30),
+      paymentMethod: PaymentMethod.card,
+      createdAt: DateTime(2026, 11, 16, 10, 0),
+    );
+    expect(first.pickupCode, 137);
+    final hundredth = Order(
+      number: 100,
+      items: const [],
+      customerName: 'Лики',
+      customerPhone: '+79001234567',
+      pickupTime: DateTime(2026, 11, 16, 14, 30),
+      paymentMethod: PaymentMethod.card,
+      createdAt: DateTime(2026, 11, 16, 10, 0),
+    );
+    expect(hundredth.pickupCode, 200);
+  });
+
+  test('Order.pickupCode: always three digits', () {
+    for (var number = 1; number <= 2000; number++) {
+      final order = Order(
+        number: number,
+        items: const [],
+        customerName: 'Лики',
+        customerPhone: '+79001234567',
+        pickupTime: DateTime(2026, 11, 16, 14, 30),
+        paymentMethod: PaymentMethod.card,
+        createdAt: DateTime(2026, 11, 16, 10, 0),
+      );
+      expect(order.pickupCode, greaterThanOrEqualTo(100));
+      expect(order.pickupCode, lessThanOrEqualTo(999));
+    }
+  });
 }

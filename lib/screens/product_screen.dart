@@ -52,6 +52,7 @@ class _ProductScreenState extends State<ProductScreen> {
         leading: Center(
           child: GlassIconButton(
             icon: Icons.arrow_back_ios_new,
+            tooltip: 'Назад',
             onPressed: () => Navigator.pop(context),
           ),
         ),

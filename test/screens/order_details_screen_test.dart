@@ -3,6 +3,8 @@ import 'package:korochka/data/bakery_store.dart';
 import 'package:korochka/models/order.dart';
 import 'package:korochka/screens/order_details_screen.dart';
 import 'package:korochka/theme.dart';
+import 'package:korochka/widgets/glow_background.dart';
+import 'package:korochka/widgets/order_tracker.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -253,5 +255,123 @@ void main() {
     );
     expect(find.byKey(const Key('repeat_order')), findsOneWidget);
     expect(find.byKey(const Key('cancel_order')), findsNothing);
+  });
+
+  testWidgets('OrderDetailsScreen: customer sees the pickup code', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: OrderDetailsScreen(
+          store: store,
+          orderNumber: 106,
+          byStaff: false,
+        ),
+      ),
+    );
+    expect(find.text('Код выдачи'), findsOneWidget);
+    expect(find.text('422'), findsOneWidget);
+    expect(find.text('Назовите на кассе'), findsOneWidget);
+    expect(find.byType(OrderTracker), findsOneWidget);
+    expect(find.byKey(const Key('step_done_0')), findsOneWidget);
+    expect(find.byKey(const Key('step_todo_1')), findsOneWidget);
+    expect(
+      find.text('Получили ваш заказ, скоро возьмём в работу'),
+      findsOneWidget,
+    );
+    expect(find.text('Получение: сегодня, 14:30'), findsOneWidget);
+    expect(find.text('Оплата: Картой при получении'), findsOneWidget);
+    expect(find.text('Комментарий: Без пакета'), findsOneWidget);
+    expect(find.text('Итого: 420 ₽'), findsOneWidget);
+    expect(find.byType(GlowBackground), findsOneWidget);
+  });
+
+  testWidgets('OrderDetailsScreen: no code for a finished order', (
+    tester,
+  ) async {
+    store.advanceOrderStatus(106);
+    store.advanceOrderStatus(106);
+    store.advanceOrderStatus(106);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: OrderDetailsScreen(
+          store: store,
+          orderNumber: 106,
+          byStaff: false,
+        ),
+      ),
+    );
+    expect(find.text('Код выдачи'), findsNothing);
+    expect(find.text('422'), findsNothing);
+    expect(find.byKey(const Key('step_done_3')), findsOneWidget);
+    expect(find.text('Приятного аппетита!'), findsOneWidget);
+  });
+
+  testWidgets('OrderDetailsScreen: no code and no glow for a cancelled order', (
+    tester,
+  ) async {
+    store.cancelOrder(106, byStaff: false);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: OrderDetailsScreen(
+          store: store,
+          orderNumber: 106,
+          byStaff: false,
+        ),
+      ),
+    );
+    expect(find.text('Код выдачи'), findsNothing);
+    expect(find.byType(GlowBackground), findsNothing);
+    expect(find.byKey(const Key('step_todo_0')), findsOneWidget);
+    expect(find.text('Отменён'), findsOneWidget);
+    expect(find.text('Заказ отменён'), findsOneWidget);
+  });
+
+  testWidgets('OrderDetailsScreen: staff sees the code line', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: OrderDetailsScreen(store: store, orderNumber: 106, byStaff: true),
+      ),
+    );
+    expect(find.text('Код выдачи: 422'), findsOneWidget);
+    expect(find.byType(OrderTracker), findsNothing);
+    expect(find.text('Назовите на кассе'), findsNothing);
+    expect(find.text('Новый'), findsOneWidget);
+  });
+
+  testWidgets('OrderDetailsScreen: long comment at width 320', (tester) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    store.addCartItem(store.findProduct(11)!, quantity: 20);
+    final order = store.placeOrder(
+      pickupTime: DateTime(2026, 11, 16, 15, 0),
+      paymentMethod: PaymentMethod.cash,
+      comment: 'Без пакета, пожалуйста. ' * 8,
+    )!;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: OrderDetailsScreen(
+          store: store,
+          orderNumber: order.number,
+          byStaff: false,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await tester.drag(find.byType(ListView), const Offset(0, -3000));
+    await tester.pumpAndSettle();
+    expect(find.text('Итого: 5 200 ₽'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.byKey(const Key('cancel_order')));
+    await tester.pumpAndSettle();
+    expect(find.text('Отменить заказ №${order.number}?'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

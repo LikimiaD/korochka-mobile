@@ -15,13 +15,13 @@ class StatusChip extends StatelessWidget {
         horizontal: AppSpacing.s,
         vertical: AppSpacing.xs,
       ),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(12),
+        shape: const StadiumBorder(),
       ),
       child: Text(
         status.title,
-        style: AppTextStyles.caption.copyWith(color: color),
+        style: Theme.of(context).textTheme.labelMedium?.copyWith(color: color),
       ),
     );
   }

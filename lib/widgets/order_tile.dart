@@ -21,18 +21,18 @@ class OrderTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card.outlined(
+    return Card(
       key: Key('order_${order.number}'),
       margin: const EdgeInsets.only(bottom: AppSpacing.s),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.m),
+          padding: const EdgeInsets.all(AppSpacing.l),
           child: Row(
+            spacing: AppSpacing.s,
             children: [
-              Expanded(child: _buildDetails()),
-              const SizedBox(width: AppSpacing.s),
+              Expanded(child: _buildDetails(context)),
               StatusChip(status: order.status),
             ],
           ),
@@ -41,7 +41,8 @@ class OrderTile extends StatelessWidget {
     );
   }
 
-  Widget _buildDetails() {
+  Widget _buildDetails(BuildContext context) {
+    final text = Theme.of(context).textTheme;
     var title = 'Заказ №${order.number}';
     if (showCustomer) {
       title = '$title · ${order.customerName}';
@@ -51,8 +52,8 @@ class OrderTile extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title),
-        Text('$pickup · $total', style: AppTextStyles.caption),
+        Text(title, style: text.titleMedium),
+        Text('$pickup · $total', style: text.bodySmall),
       ],
     );
   }

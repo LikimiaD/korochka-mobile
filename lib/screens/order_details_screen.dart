@@ -1,8 +1,14 @@
+import 'dart:ui';
+
 import 'package:korochka/data/bakery_store.dart';
 import 'package:korochka/format/datetime.dart';
-import 'package:korochka/format/price.dart';
 import 'package:korochka/models/order.dart';
 import 'package:korochka/theme.dart';
+import 'package:korochka/widgets/glass_icon_button.dart';
+import 'package:korochka/widgets/glass_panel.dart';
+import 'package:korochka/widgets/glow_background.dart';
+import 'package:korochka/widgets/order_items_plate.dart';
+import 'package:korochka/widgets/order_tracker.dart';
 import 'package:korochka/widgets/status_chip.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -21,18 +27,24 @@ class OrderDetailsScreen extends StatelessWidget {
   Future<void> _cancelOrder(BuildContext context) async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text('Отменить заказ №$orderNumber?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Нет'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Да, отменить'),
-          ),
-        ],
+      builder: (context) => BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+        child: AlertDialog(
+          title: Text('Отменить заказ №$orderNumber?'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Нет'),
+            ),
+            TextButton(
+              style: TextButton.styleFrom(
+                foregroundColor: Theme.of(context).colorScheme.error,
+              ),
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Да, отменить'),
+            ),
+          ],
+        ),
       ),
     );
     if (confirmed == true) {
@@ -61,65 +73,89 @@ class OrderDetailsScreen extends StatelessWidget {
         if (order == null) {
           return const Scaffold();
         }
+        final isCancelled = order.status == OrderStatus.cancelled;
         return Scaffold(
-          appBar: AppBar(title: Text('Заказ №${order.number}')),
-          body: ListView(
-            padding: const EdgeInsets.all(AppSpacing.l),
-            children: [
-              ..._buildInfo(order),
-              const Divider(height: AppSpacing.xl),
-              for (final item in order.items) _buildItem(item),
-              const Divider(height: AppSpacing.xl),
-              Text(
-                'Итого: ${formatPrice(order.total)}',
-                style: AppTextStyles.price,
+          extendBodyBehindAppBar: true,
+          appBar: AppBar(
+            leading: Center(
+              child: GlassIconButton(
+                icon: Icons.arrow_back_ios_new,
+                tooltip: 'Назад',
+                onPressed: () => Navigator.pop(context),
               ),
+            ),
+            title: Text('Заказ №${order.number}'),
+            actions: [
+              if (byStaff || isCancelled) StatusChip(status: order.status),
+              const SizedBox(width: AppSpacing.l),
             ],
           ),
+          body: _buildBody(context, order, isCancelled),
           bottomNavigationBar: _buildActions(context, order),
         );
       },
     );
   }
 
-  List<Widget> _buildInfo(Order order) {
-    final pickup = formatPickup(order.pickupTime, store.now);
-    return [
-      Align(
-        alignment: Alignment.centerLeft,
-        child: StatusChip(status: order.status),
+  Widget _buildBody(BuildContext context, Order order, bool isCancelled) {
+    final details = Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
+      child: ListView(
+        children: [
+          if (!byStaff) _buildTracker(context, order),
+          _buildInfo(context, order),
+          OrderItemsPlate(order: order),
+          const SizedBox(height: AppSpacing.l),
+        ],
       ),
-      const SizedBox(height: AppSpacing.s),
-      if (!byStaff)
-        Text(order.status.customerNote, style: AppTextStyles.caption),
-      if (byStaff)
-        Text('Покупатель: ${order.customerName}, ${order.customerPhone}'),
-      const SizedBox(height: AppSpacing.s),
-      Text('Получение: $pickup'),
-      Text('Оплата: ${order.paymentMethod.title}'),
-      if (order.comment.isNotEmpty) Text('Комментарий: ${order.comment}'),
-    ];
+    );
+    if (isCancelled) {
+      return details;
+    }
+    return GlowBackground(glow: const Alignment(0, -0.6), child: details);
   }
 
-  Widget _buildItem(OrderItem item) {
+  Widget _buildTracker(BuildContext context, Order order) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.s),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(item.productName),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  '${item.quantity} × ${formatPrice(item.price)}',
-                  style: AppTextStyles.caption,
-                ),
-              ),
-              Text(formatPrice(item.total)),
+      padding: const EdgeInsets.only(bottom: AppSpacing.m),
+      child: GlassPanel(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: AppSpacing.m,
+          children: [
+            OrderTracker(status: order.status),
+            Text(order.status.customerNote),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildInfo(BuildContext context, Order order) {
+    final text = Theme.of(context).textTheme;
+    final pickup = formatPickup(order.pickupTime, store.now);
+    final showCode = !order.status.isFinal;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.m),
+      child: GlassPanel(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: AppSpacing.xs,
+          children: [
+            if (showCode && !byStaff) ...[
+              Text('Код выдачи', style: text.bodySmall),
+              Text('${order.pickupCode}', style: text.displaySmall),
+              Text('Назовите на кассе', style: text.bodySmall),
+              const Divider(),
             ],
-          ),
-        ],
+            if (byStaff)
+              Text('Покупатель: ${order.customerName}, ${order.customerPhone}'),
+            Text('Получение: $pickup'),
+            Text('Оплата: ${order.paymentMethod.title}'),
+            if (order.comment.isNotEmpty) Text('Комментарий: ${order.comment}'),
+            if (showCode && byStaff) Text('Код выдачи: ${order.pickupCode}'),
+          ],
+        ),
       ),
     );
   }
@@ -143,8 +179,7 @@ class OrderDetailsScreen extends StatelessWidget {
         OutlinedButton(
           key: const Key('cancel_order'),
           style: OutlinedButton.styleFrom(
-            foregroundColor: AppColors.error,
-            side: const BorderSide(color: AppColors.error),
+            foregroundColor: Theme.of(context).colorScheme.error,
           ),
           onPressed: () => _cancelOrder(context),
           child: const Text('Отменить заказ'),
@@ -154,13 +189,11 @@ class OrderDetailsScreen extends StatelessWidget {
       return null;
     }
     return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.l),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          spacing: AppSpacing.s,
-          children: buttons,
-        ),
+      minimum: const EdgeInsets.all(AppSpacing.l),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        spacing: AppSpacing.s,
+        children: buttons,
       ),
     );
   }
