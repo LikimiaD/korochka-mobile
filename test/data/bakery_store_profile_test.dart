@@ -39,7 +39,7 @@ void main() {
   });
 
   test('Avatar: picture names', () {
-    expect(Avatar.croissant.image, 'glass_croissant');
+    expect(Avatar.croissant.image, 'avatar_croissant');
     expect(Avatar.baguette.image, 'avatar_baguette');
     expect(Avatar.roll.image, 'avatar_roll');
     expect(Avatar.eclair.image, 'avatar_eclair');

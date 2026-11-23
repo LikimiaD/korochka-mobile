@@ -14,7 +14,6 @@ class AppColors {
   static const glowSoft = Color(0xFFFFD9B0);
   static const darkBackground = Color(0xFF14100D);
   static const darkSurface = Color(0xFF2A211B);
-  static const darkPhotoPlate = Color(0xFFF6EFE6);
   static const darkText = Color(0xFFF6EFE6);
   static const darkTextMuted = Color(0xFFA39C94);
   static const darkOutline = Color(0xFF3D322B);
@@ -41,7 +40,7 @@ ColorScheme buildColorScheme(Brightness brightness) {
       onSurface: AppColors.darkText,
       onSurfaceVariant: AppColors.darkTextMuted,
       surfaceContainerLowest: AppColors.darkSurface,
-      surfaceBright: AppColors.darkPhotoPlate,
+      surfaceBright: AppColors.darkText,
       outline: AppColors.darkOutline,
       outlineVariant: AppColors.darkOutline,
       error: AppColors.darkError,

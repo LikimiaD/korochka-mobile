@@ -40,4 +40,18 @@ void main() {
     final picture = image.image as AssetImage;
     expect(picture.assetName, 'assets/images/avatar_cup.png');
   });
+
+  testWidgets('AvatarView: picture takes 85 percent of the circle', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: const Scaffold(body: AvatarView(avatar: Avatar.cup, size: 80)),
+      ),
+    );
+    final image = tester.widget<Image>(find.byType(Image));
+    expect(image.width, 68);
+    expect(image.height, 68);
+  });
 }

@@ -30,7 +30,25 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.byType(Image), findsOneWidget);
     expect(find.byIcon(Icons.bakery_dining), findsNothing);
-    expect(tester.widget<Image>(find.byType(Image)).color, isNull);
+    final image = tester.widget<Image>(find.byType(Image));
+    final picture = image.image as AssetImage;
+    expect(picture.assetName, 'assets/images/product_1.webp');
+  });
+
+  testWidgets('ProductImage: photo in stock keeps its colors', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: ProductImage(product: store.findProduct(1)!, size: 72),
+      ),
+    );
+    final filtered = tester.widget<ColorFiltered>(
+      find.descendant(
+        of: find.byType(ProductImage),
+        matching: find.byType(ColorFiltered),
+      ),
+    );
+    expect(filtered.colorFilter, ColorFilter.saturation(1));
   });
 
   testWidgets('ProductImage: grey photo when the product is out of stock', (
@@ -44,9 +62,13 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    final image = tester.widget<Image>(find.byType(Image));
-    expect(image.color, Colors.grey);
-    expect(image.colorBlendMode, BlendMode.saturation);
+    final filtered = tester.widget<ColorFiltered>(
+      find.descendant(
+        of: find.byType(ProductImage),
+        matching: find.byType(ColorFiltered),
+      ),
+    );
+    expect(filtered.colorFilter, ColorFilter.saturation(0));
   });
 
   testWidgets('ProductImage: photo is not cropped in a wide box', (
@@ -132,41 +154,35 @@ void main() {
     expect(find.byIcon(Icons.local_cafe), findsOneWidget);
   });
 
-  testWidgets('ProductImage: light plate in the dark theme', (tester) async {
+  testWidgets('ProductImage: no plate behind the photo', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: buildAppTheme(brightness: Brightness.dark),
         home: ProductImage(product: store.findProduct(1)!, size: 72),
       ),
     );
-    final plate = tester.widget<Container>(
+    expect(
       find.descendant(
         of: find.byType(ProductImage),
         matching: find.byType(Container),
       ),
+      findsNothing,
     );
-    final decoration = plate.decoration as BoxDecoration;
-    expect(decoration.color, const Color(0xFFF6EFE6));
   });
 
-  testWidgets('ProductImage: white photo background takes the plate color', (
-    tester,
-  ) async {
+  testWidgets('ProductImage: square box of the given size', (tester) async {
     await tester.pumpWidget(
-      MaterialApp(
-        theme: buildAppTheme(brightness: Brightness.dark),
-        home: ProductImage(product: store.findProduct(1)!, size: 72),
+      DefaultAssetBundle(
+        bundle: EmptyAssetBundle(),
+        child: MaterialApp(
+          theme: buildAppTheme(),
+          home: Center(
+            child: ProductImage(product: store.findProduct(1)!, size: 72),
+          ),
+        ),
       ),
     );
-    final filtered = tester.widget<ColorFiltered>(
-      find.descendant(
-        of: find.byType(ProductImage),
-        matching: find.byType(ColorFiltered),
-      ),
-    );
-    expect(
-      filtered.colorFilter,
-      const ColorFilter.mode(Color(0xFFF6EFE6), BlendMode.multiply),
-    );
+    await tester.pumpAndSettle();
+    expect(tester.getSize(find.byType(ProductImage)), const Size(72, 72));
   });
 }

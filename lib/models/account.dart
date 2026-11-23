@@ -1,5 +1,5 @@
 enum Avatar {
-  croissant('glass_croissant'),
+  croissant('avatar_croissant'),
   baguette('avatar_baguette'),
   roll('avatar_roll'),
   eclair('avatar_eclair'),

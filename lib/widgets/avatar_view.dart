@@ -10,13 +10,14 @@ class AvatarView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final pictureSize = size * 0.85;
     return CircleAvatar(
       radius: size / 2,
       backgroundColor: scheme.surfaceContainerLowest,
       child: Image.asset(
         'assets/images/${avatar.image}.png',
-        width: size * 0.75,
-        height: size * 0.75,
+        width: pictureSize,
+        height: pictureSize,
         errorBuilder: (context, error, stackTrace) {
           return Icon(
             Icons.person,
