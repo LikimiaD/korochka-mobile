@@ -29,11 +29,13 @@ enum StaffOrdersFilter {
 }
 
 class BakeryStore extends ChangeNotifier {
-  BakeryStore({DateTime? now}) : _fixedNow = now {
+  BakeryStore({DateTime? now, this.isRegistrationOpen = true})
+    : _fixedNow = now {
     _orders.addAll(seedOrders(this.now));
     _reviews.addAll(seedReviews(this.now));
   }
 
+  final bool isRegistrationOpen;
   final DateTime? _fixedNow;
   final List<Account> _accounts = seedAccounts();
   final List<Product> _products = seedProducts();
@@ -61,6 +63,9 @@ class BakeryStore extends ChangeNotifier {
     required String phone,
     required String password,
   }) {
+    if (!isRegistrationOpen) {
+      return false;
+    }
     final normalizedPhone = normalizePhone(phone);
     if (normalizedPhone == null) {
       return false;

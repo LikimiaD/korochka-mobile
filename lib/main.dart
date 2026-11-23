@@ -6,8 +6,16 @@ import 'package:korochka/theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 const double phoneMaxWidth = 480;
+const bool isRegistrationOpen = bool.fromEnvironment(
+  'REGISTRATION',
+  defaultValue: true,
+);
 
-void main() => runApp(KorochkaApp(store: BakeryStore()));
+void main() {
+  runApp(
+    KorochkaApp(store: BakeryStore(isRegistrationOpen: isRegistrationOpen)),
+  );
+}
 
 class KorochkaApp extends StatelessWidget {
   const KorochkaApp({super.key, required this.store});

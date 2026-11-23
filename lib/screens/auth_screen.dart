@@ -127,8 +127,9 @@ class _AuthScreenState extends State<AuthScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _buildModeSwitch(),
-        const SizedBox(height: AppSpacing.l),
+        if (widget.store.isRegistrationOpen) _buildModeSwitch(),
+        if (widget.store.isRegistrationOpen)
+          const SizedBox(height: AppSpacing.l),
         ..._buildFields(),
         const SizedBox(height: AppSpacing.s),
         FilledButton(

@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:korochka/data/bakery_store.dart';
 import 'package:korochka/main.dart';
+import 'package:korochka/screens/customer_home.dart';
 import 'package:korochka/widgets/glass_panel.dart';
 import 'package:korochka/widgets/glow_background.dart';
 import 'package:material_ui/material_ui.dart';
@@ -197,5 +198,28 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Очередь заказов'), findsNothing);
     expect(find.text('Багет французский'), findsOneWidget);
+  });
+
+  testWidgets('AuthScreen: no registration when it is closed', (tester) async {
+    final closedStore = BakeryStore(
+      now: DateTime(2026, 11, 16, 10, 0),
+      isRegistrationOpen: false,
+    );
+    await tester.pumpWidget(KorochkaApp(store: closedStore));
+    expect(find.text('Регистрация'), findsNothing);
+    expect(find.text('Вход'), findsNothing);
+    expect(find.byKey(const Key('name_field')), findsNothing);
+    expect(find.text('Войти'), findsOneWidget);
+
+    await tester.enterText(
+      find.byKey(const Key('phone_field')),
+      '+7 900 111-22-33',
+    );
+    await tester.enterText(find.byKey(const Key('password_field')), 'anna');
+    await tester.ensureVisible(find.byKey(const Key('auth_submit')));
+    await tester.tap(find.byKey(const Key('auth_submit')));
+    await tester.pumpAndSettle();
+    expect(closedStore.currentAccount!.name, 'Анна');
+    expect(find.byType(CustomerHome), findsOneWidget);
   });
 }

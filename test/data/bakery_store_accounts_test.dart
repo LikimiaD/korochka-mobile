@@ -128,4 +128,39 @@ void main() {
     store.logoutAccount();
     expect(calls, greaterThan(0));
   });
+
+  test('loginAccount: customer from the demo data sees own orders', () {
+    final loggedIn = store.loginAccount(
+      phone: '+7 900 111-22-33',
+      password: 'anna',
+    );
+    expect(loggedIn, isTrue);
+    expect(store.currentAccount!.name, 'Анна');
+    expect(store.currentAccount!.isStaff, isFalse);
+    expect(store.myOrders.length, 1);
+    expect(store.myOrders[0].number, 101);
+  });
+
+  test('isRegistrationOpen: open by default', () {
+    expect(store.isRegistrationOpen, isTrue);
+  });
+
+  test('registerAccount: registration is closed', () {
+    final closedStore = BakeryStore(isRegistrationOpen: false);
+    final registered = closedStore.registerAccount(
+      name: 'Лики',
+      phone: '89001234567',
+      password: '1234',
+    );
+    expect(registered, isFalse);
+    expect(closedStore.currentAccount, isNull);
+    expect(
+      closedStore.loginAccount(phone: '89001234567', password: '1234'),
+      isFalse,
+    );
+    expect(
+      closedStore.loginAccount(phone: '+79004445566', password: 'oleg'),
+      isTrue,
+    );
+  });
 }
