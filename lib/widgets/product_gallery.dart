@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:korochka/models/product.dart';
 import 'package:korochka/models/story.dart';
 import 'package:korochka/theme.dart';
@@ -66,10 +64,6 @@ class _ProductGalleryState extends State<ProductGallery> {
       fit: StackFit.expand,
       children: [
         PageView(
-          scrollBehavior: ScrollConfiguration.of(context).copyWith(
-            scrollbars: false,
-            dragDevices: PointerDeviceKind.values.toSet(),
-          ),
           onPageChanged: (page) => setState(() => _page = page),
           children: [
             photo,

@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:korochka/data/bakery_store.dart';
 import 'package:korochka/screens/auth_screen.dart';
 import 'package:korochka/theme.dart';
@@ -24,6 +26,9 @@ class KorochkaApp extends StatelessWidget {
         darkTheme: darkTheme,
         themeMode: store.themeMode,
         debugShowCheckedModeBanner: false,
+        scrollBehavior: const MaterialScrollBehavior().copyWith(
+          dragDevices: PointerDeviceKind.values.toSet(),
+        ),
         builder: _buildPhoneFrame,
         home: AuthScreen(store: store),
       ),

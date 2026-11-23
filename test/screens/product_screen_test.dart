@@ -1,4 +1,3 @@
-import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:korochka/data/bakery_store.dart';
 import 'package:korochka/models/order.dart';
@@ -347,25 +346,6 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byType(StoryScreen), findsOneWidget);
     expect(find.text('Взял два, один не доехал'), findsOneWidget);
-  });
-
-  testWidgets('ProductScreen: photo pages with a mouse drag', (tester) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: buildAppTheme(),
-        home: ProductScreen(store: store, product: store.findProduct(5)!),
-      ),
-    );
-    await tester.drag(
-      find.byType(PageView),
-      const Offset(-500, 0),
-      kind: PointerDeviceKind.mouse,
-    );
-    await tester.pumpAndSettle();
-    expect(
-      tester.widget<Icon>(find.byKey(const Key('dot_1'))).color,
-      buildAppTheme().colorScheme.tertiary,
-    );
   });
 
   testWidgets('ProductScreen: stories at width 320', (tester) async {

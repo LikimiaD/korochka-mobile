@@ -3,6 +3,7 @@ import 'package:korochka/models/product.dart';
 import 'package:korochka/models/story.dart';
 import 'package:korochka/theme.dart';
 import 'package:korochka/widgets/product_capsule.dart';
+import 'package:korochka/widgets/story_author.dart';
 import 'package:korochka/widgets/story_image.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -26,11 +27,23 @@ class StoryScreen extends StatefulWidget {
 
 class _StoryScreenState extends State<StoryScreen> {
   int _index = 0;
+  bool _isPaused = false;
+  double _progress = 0;
+  Duration _remaining = storyDuration;
 
   @override
   void initState() {
     super.initState();
     _index = widget.initialIndex;
+  }
+
+  void _openStory(int index) {
+    setState(() {
+      _index = index;
+      _isPaused = false;
+      _progress = 0;
+      _remaining = storyDuration;
+    });
   }
 
   void _showNext() {
@@ -42,18 +55,33 @@ class _StoryScreenState extends State<StoryScreen> {
       Navigator.pop(context);
       return;
     }
-    setState(() {
-      _index++;
-    });
+    _openStory(_index + 1);
   }
 
   void _showPrevious() {
     if (_index == 0) {
       return;
     }
+    _openStory(_index - 1);
+  }
+
+  void _pauseStory() {
     setState(() {
-      _index--;
+      _isPaused = true;
     });
+  }
+
+  void _resumeStory() {
+    setState(() {
+      _isPaused = false;
+      _remaining = storyDuration * (1 - _progress);
+    });
+  }
+
+  void _closeStory(DragEndDetails details) {
+    if (details.velocity.pixelsPerSecond.dy > 0) {
+      Navigator.pop(context);
+    }
   }
 
   void _addCartItem() {
@@ -69,28 +97,36 @@ class _StoryScreenState extends State<StoryScreen> {
     return Scaffold(
       backgroundColor: Colors.black,
       extendBody: true,
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          StoryImage(story: story, iconSize: 64),
-          _buildTapZones(),
-          SafeArea(
-            minimum: const EdgeInsets.all(AppSpacing.l),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: AppSpacing.m,
-              children: [
-                _buildProgress(),
-                _buildAuthor(story),
-                const Spacer(),
-                Text(
-                  story.caption,
-                  style: text.headlineSmall?.copyWith(color: Colors.white),
-                ),
-              ],
+      body: GestureDetector(
+        onLongPress: _pauseStory,
+        onLongPressUp: _resumeStory,
+        onVerticalDragEnd: _closeStory,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            StoryImage(story: story, iconSize: 64),
+            _buildTapZones(),
+            SafeArea(
+              minimum: const EdgeInsets.all(AppSpacing.l),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: AppSpacing.m,
+                children: [
+                  _buildProgress(),
+                  StoryAuthor(
+                    story: story,
+                    onClose: () => Navigator.pop(context),
+                  ),
+                  const Spacer(),
+                  Text(
+                    story.caption,
+                    style: text.headlineSmall?.copyWith(color: Colors.white),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
       bottomNavigationBar: SafeArea(
         minimum: const EdgeInsets.fromLTRB(
@@ -138,11 +174,17 @@ class _StoryScreenState extends State<StoryScreen> {
     if (index != _index) {
       return _buildBarLine(index < _index ? 1 : 0);
     }
+    if (_isPaused) {
+      return _buildBarLine(_progress);
+    }
     return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: 1),
-      duration: const Duration(seconds: storySeconds),
+      tween: Tween(begin: _progress, end: 1),
+      duration: _remaining,
       onEnd: _showNext,
-      builder: (context, value, child) => _buildBarLine(value),
+      builder: (context, value, child) {
+        _progress = value;
+        return _buildBarLine(value);
+      },
     );
   }
 
@@ -153,36 +195,6 @@ class _StoryScreenState extends State<StoryScreen> {
       borderRadius: BorderRadius.circular(2),
       color: Colors.white,
       backgroundColor: Colors.white30,
-    );
-  }
-
-  Widget _buildAuthor(Story story) {
-    final text = Theme.of(context).textTheme;
-    return Row(
-      spacing: AppSpacing.m,
-      children: [
-        CircleAvatar(
-          backgroundColor: Colors.white,
-          child: Text(
-            story.authorName[0],
-            style: text.titleSmall?.copyWith(color: Colors.black),
-          ),
-        ),
-        Expanded(
-          child: Text(
-            story.authorName,
-            style: text.titleMedium?.copyWith(color: Colors.white),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-        IconButton(
-          key: const Key('story_close'),
-          onPressed: () => Navigator.pop(context),
-          icon: const Icon(Icons.close),
-          color: Colors.white,
-        ),
-      ],
     );
   }
 }

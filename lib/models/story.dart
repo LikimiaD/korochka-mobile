@@ -1,4 +1,5 @@
 const int storySeconds = 5;
+const Duration storyDuration = Duration(seconds: storySeconds);
 
 class Story {
   const Story({

@@ -323,4 +323,103 @@ void main() {
     expect(find.text('Взял два, один не доехал'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('StoryScreen: holding pauses the story', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: StoryScreen(
+          store: store,
+          product: store.findProduct(5)!,
+          stories: store.listStories(5),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 2));
+    final gesture = await tester.startGesture(const Offset(600, 300));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 6));
+    expect(find.text('Мария'), findsOneWidget);
+
+    await gesture.up();
+    await tester.pump();
+    expect(find.text('Мария'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.text('Мария'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.text('Олег'), findsOneWidget);
+  });
+
+  testWidgets('StoryScreen: swipe down closes the story', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (context) => StoryScreen(
+                    store: store,
+                    product: store.findProduct(5)!,
+                    stories: store.listStories(5),
+                  ),
+                ),
+              ),
+              child: const Text('Открыть'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Открыть'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Мария'), findsOneWidget);
+
+    await tester.fling(find.byType(StoryScreen), const Offset(0, 300), 1000);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(StoryScreen), findsNothing);
+    expect(find.text('Открыть'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('StoryScreen: swipe up keeps the story open', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (context) => StoryScreen(
+                    store: store,
+                    product: store.findProduct(5)!,
+                    stories: store.listStories(5),
+                  ),
+                ),
+              ),
+              child: const Text('Открыть'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Открыть'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Мария'), findsOneWidget);
+
+    await tester.fling(find.byType(StoryScreen), const Offset(0, -300), 1000);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(StoryScreen), findsOneWidget);
+    expect(find.text('Мария'), findsOneWidget);
+  });
 }

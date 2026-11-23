@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:korochka/data/bakery_store.dart';
 import 'package:korochka/main.dart';
@@ -40,5 +41,16 @@ void main() {
     store.setThemeMode(ThemeMode.light);
     await tester.pumpAndSettle();
     expect(Theme.of(screen).brightness, Brightness.light);
+  });
+
+  testWidgets('KorochkaApp: lists scroll with a mouse drag', (tester) async {
+    final store = BakeryStore(now: DateTime(2026, 11, 16, 10, 0));
+    await tester.pumpWidget(KorochkaApp(store: store));
+    await tester.pumpAndSettle();
+    final screen = tester.element(find.byType(AuthScreen));
+    expect(
+      ScrollConfiguration.of(screen).dragDevices,
+      contains(PointerDeviceKind.mouse),
+    );
   });
 }
