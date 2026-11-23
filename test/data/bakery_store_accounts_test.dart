@@ -8,7 +8,7 @@ void main() {
     store = BakeryStore();
   });
 
-  test('currentAccount: сначала никто не вошёл', () {
+  test('currentAccount: nobody is logged in at first', () {
     expect(store.currentAccount, isNull);
   });
 
@@ -24,7 +24,7 @@ void main() {
     expect(store.currentAccount!.isStaff, isFalse);
   });
 
-  test('registerAccount: телефон уже занят', () {
+  test('registerAccount: phone is already taken', () {
     store.registerAccount(
       name: 'Лики',
       phone: '89001234567',
@@ -48,7 +48,7 @@ void main() {
     );
   });
 
-  test('registerAccount: неверные имя, телефон или пароль', () {
+  test('registerAccount: invalid name, phone or password', () {
     expect(
       store.registerAccount(name: 'А', phone: '89001234567', password: '1234'),
       isFalse,
@@ -68,7 +68,7 @@ void main() {
     expect(store.currentAccount, isNull);
   });
 
-  test('loginAccount: администратор из демо-данных', () {
+  test('loginAccount: administrator from the demo data', () {
     expect(
       store.loginAccount(phone: '+79990000000', password: 'admin'),
       isTrue,
@@ -77,7 +77,7 @@ void main() {
     expect(store.currentAccount!.isStaff, isTrue);
   });
 
-  test('loginAccount: телефон в любом формате', () {
+  test('loginAccount: phone in any format', () {
     store.registerAccount(
       name: 'Лики',
       phone: '89001234567',
@@ -91,7 +91,7 @@ void main() {
     expect(store.currentAccount!.name, 'Лики');
   });
 
-  test('loginAccount: неверный пароль или телефон', () {
+  test('loginAccount: wrong password or phone', () {
     store.registerAccount(
       name: 'Лики',
       phone: '89001234567',
@@ -115,7 +115,7 @@ void main() {
     expect(store.cart, isEmpty);
   });
 
-  test('registerAccount и logoutAccount оповещают слушателей', () {
+  test('registerAccount and logoutAccount notify listeners', () {
     var calls = 0;
     store.addListener(() => calls++);
     store.registerAccount(

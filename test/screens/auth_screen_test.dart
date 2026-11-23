@@ -49,13 +49,15 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('AuthScreen: по умолчанию вход без поля имени', (tester) async {
+  testWidgets('AuthScreen: login form without the name field by default', (
+    tester,
+  ) async {
     await tester.pumpWidget(KorochkaApp(store: store));
     expect(find.text('Войти'), findsOneWidget);
     expect(find.byKey(const Key('name_field')), findsNothing);
   });
 
-  testWidgets('AuthScreen: регистрация ведёт в каталог', (tester) async {
+  testWidgets('AuthScreen: registration opens the catalog', (tester) async {
     await tester.pumpWidget(KorochkaApp(store: store));
     await tester.tap(find.text('Регистрация'));
     await tester.pumpAndSettle();
@@ -74,7 +76,7 @@ void main() {
     expect(find.byKey(const Key('auth_submit')), findsNothing);
   });
 
-  testWidgets('AuthScreen: пустая регистрация показывает три ошибки', (
+  testWidgets('AuthScreen: empty registration shows three errors', (
     tester,
   ) async {
     await tester.pumpWidget(KorochkaApp(store: store));
@@ -92,7 +94,7 @@ void main() {
     expect(store.currentAccount, isNull);
   });
 
-  testWidgets('AuthScreen: занятый телефон не регистрируется', (tester) async {
+  testWidgets('AuthScreen: taken phone is not registered', (tester) async {
     store.registerAccount(
       name: 'Лики',
       phone: '89001234567',
@@ -115,7 +117,7 @@ void main() {
     expect(store.currentAccount, isNull);
   });
 
-  testWidgets('AuthScreen: вход с неверным паролем показывает ошибку', (
+  testWidgets('AuthScreen: login with a wrong password shows an error', (
     tester,
   ) async {
     store.registerAccount(
@@ -134,7 +136,7 @@ void main() {
     expect(store.currentAccount, isNull);
   });
 
-  testWidgets('AuthScreen: вход и выход', (tester) async {
+  testWidgets('AuthScreen: login and logout', (tester) async {
     store.registerAccount(
       name: 'Лики',
       phone: '89001234567',

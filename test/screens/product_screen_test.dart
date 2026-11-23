@@ -19,9 +19,7 @@ void main() {
     store = BakeryStore(now: DateTime(2026, 11, 16, 10, 0));
   });
 
-  testWidgets('ProductScreen: количество и добавление в корзину', (
-    tester,
-  ) async {
+  testWidgets('ProductScreen: quantity and adding to the cart', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: buildAppTheme(),
@@ -48,7 +46,7 @@ void main() {
     expect(find.text('Круассан с миндалём'), findsOneWidget);
   });
 
-  testWidgets('ProductScreen: количество от 1 до 20', (tester) async {
+  testWidgets('ProductScreen: quantity from 1 to 20', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: buildAppTheme(),
@@ -67,7 +65,7 @@ void main() {
     expect(find.text('В корзину · 2 400 ₽'), findsOneWidget);
   });
 
-  testWidgets('ProductScreen: недоступный товар', (tester) async {
+  testWidgets('ProductScreen: product out of stock', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: buildAppTheme(),
@@ -365,5 +363,23 @@ void main() {
     expect(label.overflow, isNull);
     final button = tester.getSize(find.byKey(const Key('open_stories')));
     expect(button.width, lessThanOrEqualTo(256));
+  });
+
+  testWidgets('ProductScreen: add button label on one line at width 320', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: ProductScreen(store: store, product: store.findProduct(5)!),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final label = tester.getSize(find.text('В корзину · 120 ₽'));
+    expect(label.height, lessThan(24));
+    expect(tester.takeException(), isNull);
   });
 }

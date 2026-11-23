@@ -8,17 +8,17 @@ void main() {
     expect(normalizePhone('79001234567'), '+79001234567');
   });
 
-  test('normalizePhone: меньше 11 цифр', () {
+  test('normalizePhone: fewer than 11 digits', () {
     expect(normalizePhone(''), isNull);
     expect(normalizePhone('телефон'), isNull);
     expect(normalizePhone('9001234567'), isNull);
   });
 
-  test('normalizePhone: больше 11 цифр', () {
+  test('normalizePhone: more than 11 digits', () {
     expect(normalizePhone('890012345678'), isNull);
   });
 
-  test('normalizePhone: первая цифра не 7 и не 8', () {
+  test('normalizePhone: first digit is neither 7 nor 8', () {
     expect(normalizePhone('19001234567'), isNull);
   });
 

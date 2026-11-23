@@ -151,6 +151,14 @@ class _ProductScreenState extends State<ProductScreen> {
       return null;
     }
     final total = formatPrice(widget.product.price * _quantity);
+    final addButton = FilledButton(
+      key: const Key('add_to_cart'),
+      onPressed: _addCartItem,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text('В корзину · $total'),
+      ),
+    );
     return SafeArea(
       minimum: const EdgeInsets.fromLTRB(
         AppSpacing.l,
@@ -171,13 +179,7 @@ class _ProductScreenState extends State<ProductScreen> {
               minusKey: const Key('qty_minus'),
               plusKey: const Key('qty_plus'),
             ),
-            Expanded(
-              child: FilledButton(
-                key: const Key('add_to_cart'),
-                onPressed: _addCartItem,
-                child: Text('В корзину · $total'),
-              ),
-            ),
+            Expanded(child: addButton),
           ],
         ),
       ),

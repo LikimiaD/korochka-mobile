@@ -28,7 +28,7 @@ void main() {
     expect(orders[4].status, OrderStatus.created);
   });
 
-  test('seedOrders: дата берётся из переданного времени', () {
+  test('seedOrders: date comes from the given time', () {
     final orders = seedOrders(DateTime(2026, 11, 16, 10, 0));
     expect(orders[0].createdAt, DateTime(2026, 11, 16, 8, 40));
     expect(orders[0].pickupTime, DateTime(2026, 11, 16, 9, 30));

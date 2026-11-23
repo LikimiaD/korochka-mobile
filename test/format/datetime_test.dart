@@ -20,7 +20,7 @@ void main() {
     );
   });
 
-  test('formatPickup: завтра через границу месяца', () {
+  test('formatPickup: tomorrow across month boundary', () {
     final now = DateTime(2026, 11, 30, 19, 45);
     expect(formatPickup(DateTime(2026, 12, 1, 8, 0), now), 'завтра, 08:00');
   });

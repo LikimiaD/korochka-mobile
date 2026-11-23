@@ -110,4 +110,11 @@ void main() {
     final shape = buildAppTheme().filledButtonTheme.style!.shape!.resolve({});
     expect(shape, isA<StadiumBorder>());
   });
+
+  test('buildAppTheme: tab indicator', () {
+    final light = buildAppTheme();
+    final dark = buildAppTheme(brightness: Brightness.dark);
+    expect(light.navigationBarTheme.indicatorColor, const Color(0xFFFFFFFF));
+    expect(dark.navigationBarTheme.indicatorColor, const Color(0xFF4A3D33));
+  });
 }

@@ -16,20 +16,23 @@ void main() {
     expect(OrderStatus.cancelled.isFinal, isTrue);
   });
 
-  test('OrderStatus.canBeCancelled: покупатель отменяет только новый', () {
+  test('OrderStatus.canBeCancelled: customer cancels only a new order', () {
     expect(OrderStatus.created.canBeCancelled(byStaff: false), isTrue);
     expect(OrderStatus.inProgress.canBeCancelled(byStaff: false), isFalse);
     expect(OrderStatus.ready.canBeCancelled(byStaff: false), isFalse);
   });
 
-  test('OrderStatus.canBeCancelled: сотрудник отменяет до завершения', () {
-    expect(OrderStatus.inProgress.canBeCancelled(byStaff: true), isTrue);
-    expect(OrderStatus.ready.canBeCancelled(byStaff: true), isTrue);
-    expect(OrderStatus.completed.canBeCancelled(byStaff: true), isFalse);
-    expect(OrderStatus.cancelled.canBeCancelled(byStaff: true), isFalse);
-  });
+  test(
+    'OrderStatus.canBeCancelled: staff cancels until the order is completed',
+    () {
+      expect(OrderStatus.inProgress.canBeCancelled(byStaff: true), isTrue);
+      expect(OrderStatus.ready.canBeCancelled(byStaff: true), isTrue);
+      expect(OrderStatus.completed.canBeCancelled(byStaff: true), isFalse);
+      expect(OrderStatus.cancelled.canBeCancelled(byStaff: true), isFalse);
+    },
+  );
 
-  test('OrderStatus: подписи', () {
+  test('OrderStatus: titles', () {
     expect(OrderStatus.ready.title, 'Готов к выдаче');
     expect(OrderStatus.created.actionTitle, 'Взять в работу');
     expect(OrderStatus.completed.actionTitle, isNull);
@@ -49,7 +52,7 @@ void main() {
     expect(OrderStatus.cancelled.capsuleNote, '');
   });
 
-  test('PaymentMethod: подписи', () {
+  test('PaymentMethod: titles', () {
     expect(PaymentMethod.cash.title, 'Наличными при получении');
     expect(PaymentMethod.card.shortTitle, 'Картой');
   });
@@ -90,7 +93,7 @@ void main() {
     expect(order.total, 420);
   });
 
-  test('Order: статус и комментарий по умолчанию', () {
+  test('Order: default status and comment', () {
     final order = Order(
       number: 101,
       items: const [],

@@ -9,7 +9,7 @@ void main() {
     store = BakeryStore(now: DateTime(2026, 11, 16, 10, 0));
   });
 
-  test('buildSalesReport: демо-данные', () {
+  test('buildSalesReport: demo data', () {
     final report = buildSalesReport(store.orders, store.now);
     expect(report.ordersCount, 5);
     expect(report.completedCount, 3);
@@ -33,7 +33,7 @@ void main() {
     );
   });
 
-  test('buildSalesReport: без заказов всё по нулям', () {
+  test('buildSalesReport: all zeros without orders', () {
     final report = buildSalesReport([], store.now);
     expect(report.ordersCount, 0);
     expect(report.revenue, 0);
@@ -41,20 +41,20 @@ void main() {
     expect(report.topProducts, isEmpty);
   });
 
-  test('buildSalesReport: заказы другого дня не учитываются', () {
+  test('buildSalesReport: orders of another day are not counted', () {
     final report = buildSalesReport(store.orders, DateTime(2026, 11, 17));
     expect(report.ordersCount, 0);
     expect(report.completedCount, 0);
   });
 
-  test('buildSalesReport: отменённый заказ уходит в отменённые', () {
+  test('buildSalesReport: cancelled order is counted as cancelled', () {
     store.cancelOrder(105, byStaff: true);
     final report = buildSalesReport(store.orders, store.now);
     expect(report.ordersCount, 4);
     expect(report.cancelledCount, 1);
   });
 
-  test('buildSalesReport: выдача заказа увеличивает выручку', () {
+  test('buildSalesReport: completing an order increases revenue', () {
     store.advanceOrderStatus(104);
     final report = buildSalesReport(store.orders, store.now);
     expect(report.completedCount, 4);

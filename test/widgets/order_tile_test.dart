@@ -70,4 +70,30 @@ void main() {
     expect(find.text('Готов к выдаче'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('OrderTile: title and pickup on one line each at width 320', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: Scaffold(
+          body: OrderTile(
+            order: store.findOrder(104)!,
+            now: store.now,
+            showCustomer: true,
+            onTap: () {},
+          ),
+        ),
+      ),
+    );
+    final title = tester.getSize(find.text('Заказ №104 · Олег'));
+    final pickup = tester.getSize(find.text('сегодня, 12:00 · 440 ₽'));
+    expect(title.height, lessThan(30));
+    expect(pickup.height, lessThan(20));
+    expect(tester.takeException(), isNull);
+  });
 }

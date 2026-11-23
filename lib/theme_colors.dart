@@ -17,6 +17,7 @@ class AppColors {
   static const darkText = Color(0xFFF6EFE6);
   static const darkTextMuted = Color(0xFFA39C94);
   static const darkOutline = Color(0xFF3D322B);
+  static const darkTab = Color(0xFF4A3D33);
   static const darkError = Color(0xFFEF5350);
   static const darkGlowHot = Color(0xFF8A3A12);
   static const darkGlowSoft = Color(0xFF3D1E0E);

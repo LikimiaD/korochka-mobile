@@ -5,6 +5,7 @@ import 'package:korochka/theme.dart';
 import 'package:korochka/widgets/product_capsule.dart';
 import 'package:korochka/widgets/story_author.dart';
 import 'package:korochka/widgets/story_image.dart';
+import 'package:korochka/widgets/story_shade.dart';
 import 'package:material_ui/material_ui.dart';
 
 class StoryScreen extends StatefulWidget {
@@ -66,9 +67,7 @@ class _StoryScreenState extends State<StoryScreen> {
   }
 
   void _pauseStory() {
-    setState(() {
-      _isPaused = true;
-    });
+    setState(() => _isPaused = true);
   }
 
   void _resumeStory() {
@@ -105,6 +104,7 @@ class _StoryScreenState extends State<StoryScreen> {
           fit: StackFit.expand,
           children: [
             StoryImage(story: story, iconSize: 64),
+            const StoryShade(),
             _buildTapZones(),
             SafeArea(
               minimum: const EdgeInsets.all(AppSpacing.l),

@@ -19,12 +19,12 @@ void main() {
     expect(store.cart[1].quantity, 1);
   });
 
-  test('addCartItem: недоступный товар', () {
+  test('addCartItem: product out of stock', () {
     expect(store.addCartItem(store.findProduct(3)!), isFalse);
     expect(store.cart, isEmpty);
   });
 
-  test('addCartItem: не больше 20 штук', () {
+  test('addCartItem: no more than 20 pieces', () {
     store.addCartItem(store.findProduct(5)!, quantity: 25);
     expect(store.getCartQuantity(5), 20);
   });
@@ -74,7 +74,7 @@ void main() {
     expect(store.cartHasUnavailable, isFalse);
   });
 
-  test('addCartItem и setProductAvailability оповещают слушателей', () {
+  test('addCartItem and setProductAvailability notify listeners', () {
     var calls = 0;
     store.addListener(() => calls++);
     store.addCartItem(store.findProduct(5)!);

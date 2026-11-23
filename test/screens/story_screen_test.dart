@@ -4,6 +4,7 @@ import 'package:korochka/data/bakery_store.dart';
 import 'package:korochka/screens/story_screen.dart';
 import 'package:korochka/theme.dart';
 import 'package:korochka/widgets/product_capsule.dart';
+import 'package:korochka/widgets/story_shade.dart';
 import 'package:material_ui/material_ui.dart';
 
 class EmptyAssetBundle extends CachingAssetBundle {
@@ -421,5 +422,19 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     expect(find.byType(StoryScreen), findsOneWidget);
     expect(find.text('Мария'), findsOneWidget);
+  });
+
+  testWidgets('StoryScreen: shade over the photo', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: StoryScreen(
+          store: store,
+          product: store.findProduct(5)!,
+          stories: store.listStories(5),
+        ),
+      ),
+    );
+    expect(find.byType(StoryShade), findsOneWidget);
   });
 }

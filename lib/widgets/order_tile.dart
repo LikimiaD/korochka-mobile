@@ -60,8 +60,14 @@ class OrderTile extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: text.titleMedium),
-              Text('$pickup · $total', style: text.bodySmall),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(title, style: text.titleMedium),
+              ),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text('$pickup · $total', style: text.bodySmall),
+              ),
             ],
           ),
         ),

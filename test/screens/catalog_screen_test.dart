@@ -13,7 +13,7 @@ void main() {
     store = BakeryStore(now: DateTime(2026, 11, 16, 10, 0));
   });
 
-  testWidgets('CatalogScreen: показывает товары и фильтрует по категории', (
+  testWidgets('CatalogScreen: shows products and filters by category', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -30,7 +30,7 @@ void main() {
     expect(find.text('Багет французский'), findsNothing);
   });
 
-  testWidgets('CatalogScreen: кнопка «+» добавляет товар в корзину', (
+  testWidgets('CatalogScreen: plus button adds the product to the cart', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -46,7 +46,7 @@ void main() {
     expect(store.getCartQuantity(1), 1);
   });
 
-  testWidgets('CatalogScreen: недоступный товар без кнопки «+»', (
+  testWidgets('CatalogScreen: product out of stock has no plus button', (
     tester,
   ) async {
     await tester.pumpWidget(

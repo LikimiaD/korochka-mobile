@@ -27,6 +27,7 @@ ThemeData buildAppTheme({Brightness brightness = Brightness.light}) {
   final plate = scheme.surfaceContainerLowest;
   final glass = plate.withValues(alpha: glassOpacity);
   final rim = BorderSide(color: plate.withValues(alpha: glassRimOpacity));
+  final tab = brightness == Brightness.dark ? AppColors.darkTab : plate;
   return ThemeData(
     colorScheme: scheme,
     textTheme: _buildTextTheme(scheme),
@@ -108,7 +109,7 @@ ThemeData buildAppTheme({Brightness brightness = Brightness.light}) {
     navigationBarTheme: NavigationBarThemeData(
       height: 68,
       backgroundColor: Colors.transparent,
-      indicatorColor: plate,
+      indicatorColor: tab,
       iconTheme: WidgetStatePropertyAll(IconThemeData(color: scheme.onSurface)),
     ),
   );

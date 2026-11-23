@@ -2,37 +2,37 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:korochka/data/pickup_slots.dart';
 
 void main() {
-  test('listPickupSlots: первый слот через 30 минут с округлением вверх', () {
+  test('listPickupSlots: first slot in 30 minutes, rounded up', () {
     final slots = listPickupSlots(DateTime(2026, 11, 16, 10, 10));
     expect(slots.first, DateTime(2026, 11, 16, 11, 0));
     expect(slots.last, DateTime(2026, 11, 16, 20, 0));
     expect(slots.length, 19);
   });
 
-  test('listPickupSlots: ровно на получасе округление не нужно', () {
+  test('listPickupSlots: no rounding exactly on the half hour', () {
     final slots = listPickupSlots(DateTime(2026, 11, 16, 10, 0));
     expect(slots.first, DateTime(2026, 11, 16, 10, 30));
   });
 
-  test('listPickupSlots: последний слот дня', () {
+  test('listPickupSlots: last slot of the day', () {
     final slots = listPickupSlots(DateTime(2026, 11, 16, 19, 20));
     expect(slots, [DateTime(2026, 11, 16, 20, 0)]);
   });
 
-  test('listPickupSlots: поздно вечером слоты на завтра', () {
+  test('listPickupSlots: late in the evening slots are for tomorrow', () {
     final slots = listPickupSlots(DateTime(2026, 11, 16, 19, 31));
     expect(slots.first, DateTime(2026, 11, 17, 8, 0));
     expect(slots.last, DateTime(2026, 11, 17, 20, 0));
     expect(slots.length, 25);
   });
 
-  test('listPickupSlots: до открытия слоты с 08:00', () {
+  test('listPickupSlots: before opening slots start at 08:00', () {
     final slots = listPickupSlots(DateTime(2026, 11, 16, 6, 0));
     expect(slots.first, DateTime(2026, 11, 16, 8, 0));
     expect(slots.length, 25);
   });
 
-  test('listPickupSlots: завтра через границу месяца', () {
+  test('listPickupSlots: tomorrow across month boundary', () {
     final slots = listPickupSlots(DateTime(2026, 11, 30, 21, 0));
     expect(slots.first, DateTime(2026, 12, 1, 8, 0));
   });

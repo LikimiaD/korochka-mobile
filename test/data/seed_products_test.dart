@@ -13,7 +13,7 @@ void main() {
     expect(products[4].price, 120);
   });
 
-  test('seedProducts: каждый вызов создаёт новые товары', () {
+  test('seedProducts: each call creates new products', () {
     final first = seedProducts();
     final second = seedProducts();
     first[0].isAvailable = false;

@@ -13,7 +13,7 @@ void main() {
     expect(store.now, DateTime(2026, 11, 16, 10, 0));
   });
 
-  test('orders: демо-заказы по убыванию номера', () {
+  test('orders: demo orders by descending number', () {
     expect(store.orders.length, 5);
     expect(store.orders.first.number, 105);
   });
@@ -25,11 +25,11 @@ void main() {
     expect(store.findOrder(999), isNull);
   });
 
-  test('myOrders: никто не вошёл', () {
+  test('myOrders: nobody is logged in', () {
     expect(store.myOrders, isEmpty);
   });
 
-  test('myOrders: только заказы вошедшего покупателя', () {
+  test('myOrders: only orders of the logged-in customer', () {
     store.registerAccount(
       name: 'Лики',
       phone: '89001234567',
@@ -76,7 +76,7 @@ void main() {
     expect(store.myOrders.single.number, 106);
   });
 
-  test('placeOrder: никто не вошёл', () {
+  test('placeOrder: nobody is logged in', () {
     store.addCartItem(store.findProduct(5)!);
     final order = store.placeOrder(
       pickupTime: DateTime(2026, 11, 16, 15, 0),
@@ -87,7 +87,7 @@ void main() {
     expect(store.cart.length, 1);
   });
 
-  test('placeOrder: пустая корзина', () {
+  test('placeOrder: empty cart', () {
     store.registerAccount(
       name: 'Лики',
       phone: '89001234567',
@@ -108,7 +108,7 @@ void main() {
     expect(store.orders.length, 6);
   });
 
-  test('placeOrder: недоступный товар в корзине', () {
+  test('placeOrder: product out of stock in the cart', () {
     store.registerAccount(
       name: 'Лики',
       phone: '89001234567',
@@ -134,18 +134,18 @@ void main() {
     expect(store.advanceOrderStatus(999), isFalse);
   });
 
-  test('cancelOrder: покупатель отменяет только новый', () {
+  test('cancelOrder: customer cancels only a new order', () {
     expect(store.cancelOrder(104, byStaff: false), isFalse);
     expect(store.cancelOrder(105, byStaff: false), isTrue);
     expect(store.findOrder(105)!.status, OrderStatus.cancelled);
   });
 
-  test('cancelOrder: сотрудник отменяет до завершения', () {
+  test('cancelOrder: staff cancels until the order is completed', () {
     expect(store.cancelOrder(104, byStaff: true), isTrue);
     expect(store.cancelOrder(101, byStaff: true), isFalse);
   });
 
-  test('cancelOrder: заказа нет', () {
+  test('cancelOrder: order does not exist', () {
     expect(store.cancelOrder(999, byStaff: true), isFalse);
   });
 }

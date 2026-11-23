@@ -22,7 +22,7 @@ void main() {
     );
   });
 
-  testWidgets('CustomerHome: кнопка «+» обновляет счётчик корзины', (
+  testWidgets('CustomerHome: plus button updates the cart badge', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -134,7 +134,7 @@ void main() {
     expect(tester.widget<Scaffold>(find.byType(Scaffold)).extendBody, isTrue);
   });
 
-  testWidgets('CustomerHome: на ширине 320 нет переполнения', (tester) async {
+  testWidgets('CustomerHome: no overflow at width 320', (tester) async {
     tester.view.physicalSize = const Size(320, 640);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
