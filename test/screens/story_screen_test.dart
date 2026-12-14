@@ -437,4 +437,25 @@ void main() {
     );
     expect(find.byType(StoryShade), findsOneWidget);
   });
+
+  testWidgets('StoryScreen: says when the cart already has the limit', (
+    tester,
+  ) async {
+    store.addCartItem(store.findProduct(5)!, quantity: 20);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: StoryScreen(
+          store: store,
+          product: store.findProduct(5)!,
+          stories: store.listStories(5),
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(const Key('story_add')));
+    await tester.pump();
+    expect(store.getCartQuantity(5), 20);
+    expect(find.text('В корзине уже максимум — 20 шт.'), findsOneWidget);
+    expect(find.text('Добавлено в корзину'), findsNothing);
+  });
 }

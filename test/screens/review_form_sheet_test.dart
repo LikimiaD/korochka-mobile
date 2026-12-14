@@ -12,10 +12,10 @@ void main() {
     store = BakeryStore(now: DateTime(2026, 11, 16, 10, 0));
     store.registerAccount(name: 'Лики', phone: '89001234567', password: '1234');
     store.addCartItem(store.findProduct(5)!);
-    final order = store.placeOrder(
+    final order = (store.placeOrder(
       pickupTime: DateTime(2026, 11, 16, 12, 0),
       paymentMethod: PaymentMethod.cash,
-    )!;
+    ) as OrderPlaced).order;
     store.advanceOrderStatus(order.number);
     store.advanceOrderStatus(order.number);
     store.advanceOrderStatus(order.number);
@@ -168,5 +168,43 @@ void main() {
     expect(find.text('Поставьте оценку'), findsOneWidget);
     expect(find.text('Напишите пару слов'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('ReviewFormSheet: no thanks when the review was not saved', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showModalBottomSheet<void>(
+                context: context,
+                isScrollControlled: true,
+                builder: (context) => ReviewFormSheet(
+                  store: store,
+                  product: store.findProduct(5)!,
+                ),
+              ),
+              child: const Text('Открыть'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Открыть'));
+    await tester.pumpAndSettle();
+    store.addReview(productId: 5, rating: 5, text: 'Уже оставила');
+    await tester.tap(find.byKey(const Key('star_4')));
+    await tester.enterText(
+      find.byKey(const Key('review_field')),
+      'Очень вкусно',
+    );
+    await tester.tap(find.byKey(const Key('review_submit')));
+    await tester.pumpAndSettle();
+    expect(find.text('Спасибо за отзыв'), findsNothing);
+    expect(find.text('Не удалось сохранить отзыв'), findsOneWidget);
+    expect(store.listReviews(5).first.text, 'Уже оставила');
   });
 }

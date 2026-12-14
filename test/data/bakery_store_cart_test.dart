@@ -11,7 +11,7 @@ void main() {
   test('addCartItem', () {
     final croissant = store.findProduct(5)!;
     final cappuccino = store.findProduct(12)!;
-    expect(store.addCartItem(croissant), isTrue);
+    expect(store.addCartItem(croissant), CartAddResult.added);
     store.addCartItem(croissant, quantity: 2);
     store.addCartItem(cappuccino);
     expect(store.cart.length, 2);
@@ -20,12 +20,31 @@ void main() {
   });
 
   test('addCartItem: product out of stock', () {
-    expect(store.addCartItem(store.findProduct(3)!), isFalse);
+    expect(store.addCartItem(store.findProduct(3)!), CartAddResult.unavailable);
     expect(store.cart, isEmpty);
   });
 
   test('addCartItem: no more than 20 pieces', () {
-    store.addCartItem(store.findProduct(5)!, quantity: 25);
+    final croissant = store.findProduct(5)!;
+    expect(
+      store.addCartItem(croissant, quantity: 25),
+      CartAddResult.limitReached,
+    );
+    expect(store.getCartQuantity(5), 20);
+    expect(store.addCartItem(croissant), CartAddResult.limitReached);
+    expect(store.getCartQuantity(5), 20);
+  });
+
+  test('addCartItem: fills up to the limit', () {
+    final croissant = store.findProduct(5)!;
+    store.addCartItem(croissant, quantity: 18);
+    expect(
+      store.addCartItem(croissant, quantity: 5),
+      CartAddResult.limitReached,
+    );
+    expect(store.getCartQuantity(5), 20);
+    store.changeCartQuantity(5, -1);
+    expect(store.addCartItem(croissant), CartAddResult.added);
     expect(store.getCartQuantity(5), 20);
   });
 

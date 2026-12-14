@@ -234,4 +234,38 @@ void main() {
     );
     expect(find.text('тёплым из печи'), findsNothing);
   });
+
+  testWidgets('CheckoutScreen: explains why the order was not placed', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: CheckoutScreen(store: store),
+      ),
+    );
+    store.setProductAvailability(12, false);
+    await tester.tap(find.byKey(const Key('confirm_order')));
+    await tester.pumpAndSettle();
+    expect(store.orders.length, 5);
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(
+      find.text('В корзине есть товары, которых нет в наличии'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('CheckoutScreen: asks to sign in when nobody is signed in', (
+    tester,
+  ) async {
+    store.logoutAccount();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: CheckoutScreen(store: store),
+      ),
+    );
+    expect(find.text('Войдите, чтобы оформить заказ'), findsOneWidget);
+    expect(find.byKey(const Key('confirm_order')), findsNothing);
+  });
 }

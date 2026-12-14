@@ -50,11 +50,11 @@ void main() {
     store.registerAccount(name: 'Лики', phone: '89001234567', password: '1234');
     store.addCartItem(store.findProduct(5)!, quantity: 2);
     store.addCartItem(store.findProduct(12)!);
-    final order = store.placeOrder(
+    final order = (store.placeOrder(
       pickupTime: DateTime(2026, 11, 16, 14, 30),
       paymentMethod: PaymentMethod.card,
       comment: ' Без пакета ',
-    )!;
+    ) as OrderPlaced).order;
     expect(order.number, 106);
     expect(order.total, 420);
     expect(order.items.length, 2);
@@ -70,11 +70,11 @@ void main() {
 
   test('placeOrder: nobody is logged in', () {
     store.addCartItem(store.findProduct(5)!);
-    final order = store.placeOrder(
+    final result = store.placeOrder(
       pickupTime: DateTime(2026, 11, 16, 15, 0),
       paymentMethod: PaymentMethod.cash,
     );
-    expect(order, isNull);
+    expect((result as OrderRejected).reason, OrderRejection.notSignedIn);
     expect(store.orders.length, 5);
     expect(store.cart.length, 1);
   });
@@ -92,7 +92,7 @@ void main() {
       pickupTime: DateTime(2026, 11, 16, 15, 0),
       paymentMethod: PaymentMethod.cash,
     );
-    expect(second, isNull);
+    expect((second as OrderRejected).reason, OrderRejection.emptyCart);
     expect(store.orders.length, 6);
   });
 
@@ -100,12 +100,46 @@ void main() {
     store.registerAccount(name: 'Лики', phone: '89001234567', password: '1234');
     store.addCartItem(store.findProduct(5)!);
     store.setProductAvailability(5, false);
-    final order = store.placeOrder(
+    final result = store.placeOrder(
       pickupTime: DateTime(2026, 11, 16, 15, 0),
       paymentMethod: PaymentMethod.cash,
     );
-    expect(order, isNull);
+    expect((result as OrderRejected).reason, OrderRejection.unavailableItems);
     expect(store.cart.length, 1);
+  });
+
+  test('placeOrder: pickup time is not one of the open slots', () {
+    store.registerAccount(name: 'Лики', phone: '89001234567', password: '1234');
+    store.addCartItem(store.findProduct(5)!);
+    for (final pickupTime in [
+      DateTime(2026, 11, 16, 10, 0),
+      DateTime(2026, 11, 16, 14, 15),
+      DateTime(2026, 11, 16, 21, 0),
+    ]) {
+      final result = store.placeOrder(
+        pickupTime: pickupTime,
+        paymentMethod: PaymentMethod.cash,
+      );
+      expect((result as OrderRejected).reason, OrderRejection.slotExpired);
+    }
+    expect(store.orders.length, 5);
+    expect(store.cart.length, 1);
+  });
+
+  test('placeOrder: numbers continue after the highest one', () {
+    store.registerAccount(name: 'Лики', phone: '89001234567', password: '1234');
+    store.addCartItem(store.findProduct(5)!);
+    final first = (store.placeOrder(
+      pickupTime: DateTime(2026, 11, 16, 14, 30),
+      paymentMethod: PaymentMethod.card,
+    ) as OrderPlaced).order;
+    store.addCartItem(store.findProduct(5)!);
+    final second = (store.placeOrder(
+      pickupTime: DateTime(2026, 11, 16, 15, 0),
+      paymentMethod: PaymentMethod.card,
+    ) as OrderPlaced).order;
+    expect(first.number, 106);
+    expect(second.number, 107);
   });
 
   test('advanceOrderStatus', () {
@@ -118,18 +152,43 @@ void main() {
     expect(store.advanceOrderStatus(999), isFalse);
   });
 
-  test('cancelOrder: customer cancels only a new order', () {
-    expect(store.cancelOrder(104, byStaff: false), isFalse);
-    expect(store.cancelOrder(105, byStaff: false), isTrue);
-    expect(store.findOrder(105)!.status, OrderStatus.cancelled);
+  test('cancelOrder: customer cancels only their own new order', () {
+    store.registerAccount(name: 'Лики', phone: '89001234567', password: '1234');
+    store.addCartItem(store.findProduct(5)!);
+    final order = (store.placeOrder(
+      pickupTime: DateTime(2026, 11, 16, 14, 30),
+      paymentMethod: PaymentMethod.card,
+    ) as OrderPlaced).order;
+    expect(store.cancelOrder(order.number), isTrue);
+    expect(store.findOrder(order.number)!.status, OrderStatus.cancelled);
+  });
+
+  test('cancelOrder: customer cannot cancel an order in progress', () {
+    store.loginAccount(phone: '+79004445566', password: 'oleg');
+    expect(store.cancelOrder(104), isFalse);
+    expect(store.findOrder(104)!.status, OrderStatus.ready);
+  });
+
+  test('cancelOrder: customer cannot cancel someone else\'s order', () {
+    store.loginAccount(phone: '+79001112233', password: 'anna');
+    expect(store.cancelOrder(105), isFalse);
+    expect(store.findOrder(105)!.status, OrderStatus.created);
+  });
+
+  test('cancelOrder: nobody is logged in', () {
+    expect(store.cancelOrder(105), isFalse);
+    expect(store.findOrder(105)!.status, OrderStatus.created);
   });
 
   test('cancelOrder: staff cancels until the order is completed', () {
-    expect(store.cancelOrder(104, byStaff: true), isTrue);
-    expect(store.cancelOrder(101, byStaff: true), isFalse);
+    store.loginAccount(phone: '+79990000000', password: 'admin');
+    expect(store.cancelOrder(104), isTrue);
+    expect(store.cancelOrder(101), isFalse);
+    expect(store.findOrder(104)!.status, OrderStatus.cancelled);
   });
 
   test('cancelOrder: order does not exist', () {
-    expect(store.cancelOrder(999, byStaff: true), isFalse);
+    store.loginAccount(phone: '+79990000000', password: 'admin');
+    expect(store.cancelOrder(999), isFalse);
   });
 }

@@ -83,10 +83,10 @@ void main() {
     expect(find.byKey(const Key('order_capsule')), findsNothing);
 
     store.addCartItem(store.findProduct(5)!);
-    final order = store.placeOrder(
+    final order = (store.placeOrder(
       pickupTime: DateTime(2026, 11, 16, 14, 30),
       paymentMethod: PaymentMethod.card,
-    )!;
+    ) as OrderPlaced).order;
     await tester.pumpAndSettle();
     expect(find.text('Заказ №${order.number} принят'), findsOneWidget);
     expect(find.text('к 14:30'), findsOneWidget);

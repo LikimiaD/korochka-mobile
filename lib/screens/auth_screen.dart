@@ -61,18 +61,27 @@ class _AuthScreenState extends State<AuthScreen> {
     if (_nameError != null || _phoneError != null || _passwordError != null) {
       return;
     }
-    final registered = widget.store.registerAccount(
+    final result = widget.store.registerAccount(
       name: _name,
       phone: _phone,
       password: _password,
     );
-    if (!registered) {
-      setState(() {
-        _phoneError = 'Этот телефон уже зарегистрирован';
-      });
-      return;
+    switch (result) {
+      case RegisterResult.success:
+        _openHome();
+      case RegisterResult.closed:
+        setState(() => _phoneError = 'Регистрация сейчас закрыта');
+      case RegisterResult.phoneTaken:
+        setState(() => _phoneError = 'Этот телефон уже зарегистрирован');
+      case RegisterResult.invalidName:
+        setState(() => _nameError = 'Введите имя (минимум 2 буквы)');
+      case RegisterResult.invalidPhone:
+        setState(
+          () => _phoneError = 'Введите телефон в формате +7 900 123-45-67',
+        );
+      case RegisterResult.invalidPassword:
+        setState(() => _passwordError = 'Пароль — минимум 4 символа');
     }
-    _openHome();
   }
 
   void _loginAccount() {

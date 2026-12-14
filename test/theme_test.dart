@@ -117,4 +117,14 @@ void main() {
     expect(light.navigationBarTheme.indicatorColor, const Color(0xFFFFFFFF));
     expect(dark.navigationBarTheme.indicatorColor, const Color(0xFF4A3D33));
   });
+
+  test('buildAppTheme: message text uses the body font', () {
+    for (final brightness in Brightness.values) {
+      final theme = buildAppTheme(brightness: brightness);
+      final style = theme.snackBarTheme.contentTextStyle!;
+      expect(style.fontFamily, isNotNull);
+      expect(style.fontFamily, theme.textTheme.bodyLarge!.fontFamily);
+      expect(style.fontSize, 16);
+    }
+  });
 }

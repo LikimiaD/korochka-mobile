@@ -84,9 +84,9 @@ class _StoryScreenState extends State<StoryScreen> {
   }
 
   void _addCartItem() {
-    widget.store.addCartItem(widget.product);
+    final result = widget.store.addCartItem(widget.product);
     ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('Добавлено в корзину')));
+        .showSnackBar(SnackBar(content: Text(result.message)));
   }
 
   @override

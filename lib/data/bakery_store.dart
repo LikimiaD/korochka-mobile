@@ -1,11 +1,13 @@
 import 'dart:math';
 
+import 'package:korochka/data/pickup_slots.dart';
 import 'package:korochka/data/seed_accounts.dart';
 import 'package:korochka/data/seed_news.dart';
 import 'package:korochka/data/seed_orders.dart';
 import 'package:korochka/data/seed_products.dart';
 import 'package:korochka/data/seed_reviews.dart';
 import 'package:korochka/data/seed_stories.dart';
+import 'package:korochka/data/store_results.dart';
 import 'package:korochka/data/validation.dart';
 import 'package:korochka/models/account.dart';
 import 'package:korochka/models/cart_item.dart';
@@ -16,7 +18,7 @@ import 'package:korochka/models/review.dart';
 import 'package:korochka/models/story.dart';
 import 'package:material_ui/material_ui.dart';
 
-const int maxQuantityPerItem = 20;
+export 'package:korochka/data/store_results.dart';
 
 enum StaffOrdersFilter {
   active('Активные'),
@@ -58,23 +60,26 @@ class BakeryStore extends ChangeNotifier {
 
   Account? get currentAccount => _currentAccount;
 
-  bool registerAccount({
+  RegisterResult registerAccount({
     required String name,
     required String phone,
     required String password,
   }) {
     if (!isRegistrationOpen) {
-      return false;
+      return RegisterResult.closed;
+    }
+    if (!isValidName(name)) {
+      return RegisterResult.invalidName;
     }
     final normalizedPhone = normalizePhone(phone);
     if (normalizedPhone == null) {
-      return false;
+      return RegisterResult.invalidPhone;
     }
-    if (!isValidName(name) || !isValidPassword(password)) {
-      return false;
+    if (!isValidPassword(password)) {
+      return RegisterResult.invalidPassword;
     }
     if (_findAccount(normalizedPhone) != null) {
-      return false;
+      return RegisterResult.phoneTaken;
     }
     final account = Account(
       name: name.trim(),
@@ -84,7 +89,7 @@ class BakeryStore extends ChangeNotifier {
     _accounts.add(account);
     _currentAccount = account;
     notifyListeners();
-    return true;
+    return RegisterResult.success;
   }
 
   bool loginAccount({required String phone, required String password}) {
@@ -176,20 +181,27 @@ class BakeryStore extends ChangeNotifier {
     return _findCartItem(productId)?.quantity ?? 0;
   }
 
-  bool addCartItem(Product product, {int quantity = 1}) {
+  CartAddResult addCartItem(Product product, {int quantity = 1}) {
     if (!product.isAvailable) {
-      return false;
+      return CartAddResult.unavailable;
     }
     final item = _findCartItem(product.id);
+    final current = item?.quantity ?? 0;
+    final wanted = current + quantity;
+    final next = min(wanted, maxQuantityPerItem);
+    if (next == current) {
+      return CartAddResult.limitReached;
+    }
     if (item == null) {
-      _cart.add(
-        CartItem(product: product, quantity: min(quantity, maxQuantityPerItem)),
-      );
+      _cart.add(CartItem(product: product, quantity: next));
     } else {
-      item.quantity = min(item.quantity + quantity, maxQuantityPerItem);
+      item.quantity = next;
     }
     notifyListeners();
-    return true;
+    if (next < wanted) {
+      return CartAddResult.limitReached;
+    }
+    return CartAddResult.added;
   }
 
   void changeCartQuantity(int productId, int delta) {
@@ -254,14 +266,23 @@ class BakeryStore extends ChangeNotifier {
     return _orders.where((order) => order.number == number).firstOrNull;
   }
 
-  Order? placeOrder({
+  PlaceOrderResult placeOrder({
     required DateTime pickupTime,
     required PaymentMethod paymentMethod,
     String comment = '',
   }) {
     final account = _currentAccount;
-    if (account == null || _cart.isEmpty || cartHasUnavailable) {
-      return null;
+    if (account == null) {
+      return const OrderRejected(OrderRejection.notSignedIn);
+    }
+    if (_cart.isEmpty) {
+      return const OrderRejected(OrderRejection.emptyCart);
+    }
+    if (cartHasUnavailable) {
+      return const OrderRejected(OrderRejection.unavailableItems);
+    }
+    if (!listPickupSlots(now).contains(pickupTime)) {
+      return const OrderRejected(OrderRejection.slotExpired);
     }
     final items = <OrderItem>[];
     for (final cartItem in _cart) {
@@ -275,7 +296,7 @@ class BakeryStore extends ChangeNotifier {
       );
     }
     final order = Order(
-      number: _orders.last.number + 1,
+      number: _nextOrderNumber(),
       items: items,
       customerName: account.name,
       customerPhone: account.phone,
@@ -287,7 +308,7 @@ class BakeryStore extends ChangeNotifier {
     _orders.add(order);
     _cart.clear();
     notifyListeners();
-    return order;
+    return OrderPlaced(order);
   }
 
   bool advanceOrderStatus(int number) {
@@ -306,22 +327,33 @@ class BakeryStore extends ChangeNotifier {
 
   int repeatOrder(int number) {
     final order = findOrder(number);
-    if (order == null) {
+    if (order == null || !_isOwnOrder(order)) {
       return 0;
     }
     var addedCount = 0;
     for (final item in order.items) {
       final product = findProduct(item.productId);
-      if (product != null && addCartItem(product, quantity: item.quantity)) {
+      if (product == null) {
+        continue;
+      }
+      final result = addCartItem(product, quantity: item.quantity);
+      if (result != CartAddResult.unavailable) {
         addedCount++;
       }
     }
     return addedCount;
   }
 
-  bool cancelOrder(int number, {required bool byStaff}) {
+  bool cancelOrder(int number) {
     final order = findOrder(number);
-    if (order == null || !order.status.canBeCancelled(byStaff: byStaff)) {
+    if (order == null) {
+      return false;
+    }
+    final byStaff = _isStaffSignedIn;
+    if (!byStaff && !_isOwnOrder(order)) {
+      return false;
+    }
+    if (!order.status.canBeCancelled(byStaff: byStaff)) {
       return false;
     }
     order.status = OrderStatus.cancelled;
@@ -404,6 +436,23 @@ class BakeryStore extends ChangeNotifier {
 
   List<Story> listStories(int productId) {
     return _stories.where((story) => story.productId == productId).toList();
+  }
+
+  bool get _isStaffSignedIn => _currentAccount?.isStaff ?? false;
+
+  bool _isOwnOrder(Order order) {
+    final account = _currentAccount;
+    return account != null &&
+        !account.isStaff &&
+        order.customerPhone == account.phone;
+  }
+
+  int _nextOrderNumber() {
+    var last = 0;
+    for (final order in _orders) {
+      last = max(last, order.number);
+    }
+    return last + 1;
   }
 
   Account? _findAccount(String phone) {

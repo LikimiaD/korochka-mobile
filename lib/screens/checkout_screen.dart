@@ -23,28 +23,46 @@ class CheckoutScreen extends StatefulWidget {
 }
 
 class _CheckoutScreenState extends State<CheckoutScreen> {
-  DateTime? _chosenSlot;
+  late DateTime _chosenSlot;
   PaymentMethod _paymentMethod = PaymentMethod.card;
   String _comment = '';
 
+  @override
+  void initState() {
+    super.initState();
+    _chosenSlot = listPickupSlots(widget.store.now).first;
+  }
+
   DateTime _findSelectedSlot(List<DateTime> slots) {
-    final chosenSlot = _chosenSlot;
-    if (chosenSlot != null && slots.contains(chosenSlot)) {
-      return chosenSlot;
-    }
-    return slots.first;
+    return slots.contains(_chosenSlot) ? _chosenSlot : slots.first;
   }
 
   Future<void> _confirmOrder() async {
     final store = widget.store;
-    final order = store.placeOrder(
-      pickupTime: _findSelectedSlot(listPickupSlots(store.now)),
+    final result = store.placeOrder(
+      pickupTime: _chosenSlot,
       paymentMethod: _paymentMethod,
       comment: _comment,
     );
-    if (order == null) {
-      return;
+    if (result is OrderPlaced) {
+      await _showOrderPlaced(result.order);
+    } else if (result is OrderRejected) {
+      _showRejection(result.reason);
     }
+  }
+
+  void _showRejection(OrderRejection reason) {
+    if (reason == OrderRejection.slotExpired) {
+      setState(() {
+        _chosenSlot = listPickupSlots(widget.store.now).first;
+      });
+    }
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(reason.message)));
+  }
+
+  Future<void> _showOrderPlaced(Order order) async {
+    final store = widget.store;
     await showDialog<void>(
       context: context,
       barrierDismissible: false,
@@ -63,19 +81,16 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   Widget build(BuildContext context) {
     final account = widget.store.currentAccount;
     if (account == null) {
-      return const Scaffold();
+      return Scaffold(
+        appBar: AppBar(leading: _buildBackButton()),
+        body: Center(child: Text(OrderRejection.notSignedIn.message)),
+      );
     }
     return Scaffold(
       extendBody: true,
       extendBodyBehindAppBar: true,
       appBar: AppBar(
-        leading: Center(
-          child: GlassIconButton(
-            icon: Icons.arrow_back_ios_new,
-            tooltip: 'Назад',
-            onPressed: () => Navigator.pop(context),
-          ),
-        ),
+        leading: _buildBackButton(),
         title: const FittedBox(
           fit: BoxFit.scaleDown,
           child: Text('Оформление заказа'),
@@ -86,6 +101,16 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         child: ListView(children: _buildForm(account.name, account.phone)),
       ),
       bottomNavigationBar: _buildSummary(),
+    );
+  }
+
+  Widget _buildBackButton() {
+    return Center(
+      child: GlassIconButton(
+        icon: Icons.arrow_back_ios_new,
+        tooltip: 'Назад',
+        onPressed: () => Navigator.pop(context),
+      ),
     );
   }
 

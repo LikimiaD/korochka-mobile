@@ -13,15 +13,15 @@ void main() {
     store.registerAccount(name: 'Лики', phone: '89001234567', password: '1234');
     expect(store.activeOrder, isNull);
     store.addCartItem(store.findProduct(5)!);
-    final first = store.placeOrder(
+    final first = (store.placeOrder(
       pickupTime: DateTime(2026, 11, 16, 14, 30),
       paymentMethod: PaymentMethod.card,
-    )!;
+    ) as OrderPlaced).order;
     store.addCartItem(store.findProduct(12)!);
-    final second = store.placeOrder(
+    final second = (store.placeOrder(
       pickupTime: DateTime(2026, 11, 16, 15, 0),
       paymentMethod: PaymentMethod.cash,
-    )!;
+    ) as OrderPlaced).order;
     expect(store.activeOrder!.number, second.number);
 
     store.advanceOrderStatus(second.number);
@@ -30,7 +30,7 @@ void main() {
     expect(second.status, OrderStatus.completed);
     expect(store.activeOrder!.number, first.number);
 
-    store.cancelOrder(first.number, byStaff: false);
+    store.cancelOrder(first.number);
     expect(store.activeOrder, isNull);
   });
 

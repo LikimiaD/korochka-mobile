@@ -40,7 +40,11 @@ class _SecurityScreenState extends State<SecurityScreen> {
     if (_currentError != null || _nextError != null || _repeatError != null) {
       return;
     }
-    widget.store.changePassword(current: _current, next: _next);
+    final changed = widget.store.changePassword(current: _current, next: _next);
+    if (!changed) {
+      setState(() => _currentError = 'Неверный пароль');
+      return;
+    }
     ScaffoldMessenger.of(context)
         .showSnackBar(const SnackBar(content: Text('Пароль изменён')));
     Navigator.pop(context);

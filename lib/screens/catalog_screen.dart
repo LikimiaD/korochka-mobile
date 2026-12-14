@@ -30,6 +30,15 @@ class _CatalogScreenState extends State<CatalogScreen> {
     );
   }
 
+  void _addCartItem(Product product) {
+    final result = widget.store.addCartItem(product);
+    if (result == CartAddResult.added) {
+      return;
+    }
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(result.message)));
+  }
+
   @override
   Widget build(BuildContext context) {
     return GlowBackground(
@@ -138,7 +147,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
             product: product,
             rating: widget.store.getProductRating(product.id),
             onTap: () => _openProduct(product),
-            onAdd: () => widget.store.addCartItem(product),
+            onAdd: () => _addCartItem(product),
           ),
       ],
     );

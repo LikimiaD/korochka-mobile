@@ -229,10 +229,10 @@ void main() {
   testWidgets('ProductScreen: new review appears after return', (tester) async {
     store.registerAccount(name: 'Лики', phone: '89001234567', password: '1234');
     store.addCartItem(store.findProduct(5)!);
-    final order = store.placeOrder(
+    final order = (store.placeOrder(
       pickupTime: DateTime(2026, 11, 16, 12, 0),
       paymentMethod: PaymentMethod.cash,
-    )!;
+    ) as OrderPlaced).order;
     store.advanceOrderStatus(order.number);
     store.advanceOrderStatus(order.number);
     store.advanceOrderStatus(order.number);
@@ -377,5 +377,28 @@ void main() {
     final label = tester.getSize(find.text('В корзину · 120 ₽'));
     expect(label.height, lessThan(24));
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('ProductScreen: says when the cart already has the limit', (
+    tester,
+  ) async {
+    store.addCartItem(store.findProduct(5)!, quantity: 20);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: Scaffold(body: CatalogScreen(store: store)),
+      ),
+    );
+    await tester.tap(find.text('Выпечка'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('product_5')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('product_5')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('add_to_cart')));
+    await tester.pumpAndSettle();
+    expect(store.getCartQuantity(5), 20);
+    expect(find.text('В корзине уже максимум — 20 шт.'), findsOneWidget);
+    expect(find.text('Добавлено в корзину'), findsNothing);
   });
 }

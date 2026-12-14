@@ -47,8 +47,14 @@ class OrderDetailsScreen extends StatelessWidget {
         ),
       ),
     );
-    if (confirmed == true) {
-      store.cancelOrder(orderNumber, byStaff: byStaff);
+    if (confirmed != true) {
+      return;
+    }
+    final cancelled = store.cancelOrder(orderNumber);
+    if (!cancelled && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Этот заказ уже нельзя отменить')),
+      );
     }
   }
 
@@ -71,19 +77,16 @@ class OrderDetailsScreen extends StatelessWidget {
       builder: (context, child) {
         final order = store.findOrder(orderNumber);
         if (order == null) {
-          return const Scaffold();
+          return Scaffold(
+            appBar: AppBar(leading: _buildBackButton(context)),
+            body: const Center(child: Text('Заказ не найден')),
+          );
         }
         final isCancelled = order.status == OrderStatus.cancelled;
         return Scaffold(
           extendBodyBehindAppBar: true,
           appBar: AppBar(
-            leading: Center(
-              child: GlassIconButton(
-                icon: Icons.arrow_back_ios_new,
-                tooltip: 'Назад',
-                onPressed: () => Navigator.pop(context),
-              ),
-            ),
+            leading: _buildBackButton(context),
             title: Text('Заказ №${order.number}'),
             actions: [
               if (byStaff || isCancelled) StatusChip(status: order.status),
@@ -94,6 +97,16 @@ class OrderDetailsScreen extends StatelessWidget {
           bottomNavigationBar: _buildActions(context, order),
         );
       },
+    );
+  }
+
+  Widget _buildBackButton(BuildContext context) {
+    return Center(
+      child: GlassIconButton(
+        icon: Icons.arrow_back_ios_new,
+        tooltip: 'Назад',
+        onPressed: () => Navigator.pop(context),
+      ),
     );
   }
 

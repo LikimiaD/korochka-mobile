@@ -7,24 +7,16 @@ class AppLogo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return Image.asset(
-      'assets/images/logo.png',
-      width: 200,
-      height: 200,
-      fit: BoxFit.contain,
-      errorBuilder: (context, error, stackTrace) {
-        return Column(
-          children: [
-            const AppIllustration(
-              name: 'glass_croissant',
-              fallbackIcon: Icons.bakery_dining,
-              size: 180,
-            ),
-            Text('Корочка', style: text.displaySmall),
-            Text('Свежая выпечка к вашему приходу', style: text.bodyLarge),
-          ],
-        );
-      },
+    return Column(
+      children: [
+        const AppIllustration(
+          name: 'glass_croissant',
+          fallbackIcon: Icons.bakery_dining,
+          size: 180,
+        ),
+        Text('Корочка', style: text.displaySmall),
+        Text('Свежая выпечка к вашему приходу', style: text.bodyLarge),
+      ],
     );
   }
 }

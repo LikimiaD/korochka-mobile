@@ -138,6 +138,8 @@ void main() {
   testWidgets('OrderDetailsScreen: staff cancels a ready order', (
     tester,
   ) async {
+    store.logoutAccount();
+    store.loginAccount(phone: '+79990000000', password: 'admin');
     await tester.pumpWidget(
       MaterialApp(
         theme: buildAppTheme(),
@@ -149,6 +151,42 @@ void main() {
     await tester.tap(find.text('Да, отменить'));
     await tester.pumpAndSettle();
     expect(store.findOrder(104)!.status, OrderStatus.cancelled);
+  });
+
+  testWidgets('OrderDetailsScreen: says so when the order can no longer be '
+      'cancelled', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: OrderDetailsScreen(
+          store: store,
+          orderNumber: 106,
+          byStaff: false,
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(const Key('cancel_order')));
+    await tester.pumpAndSettle();
+    store.advanceOrderStatus(106);
+    await tester.tap(find.text('Да, отменить'));
+    await tester.pumpAndSettle();
+    expect(store.findOrder(106)!.status, OrderStatus.inProgress);
+    expect(find.text('Этот заказ уже нельзя отменить'), findsOneWidget);
+  });
+
+  testWidgets('OrderDetailsScreen: unknown order number', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: OrderDetailsScreen(
+          store: store,
+          orderNumber: 999,
+          byStaff: false,
+        ),
+      ),
+    );
+    expect(find.text('Заказ не найден'), findsOneWidget);
+    expect(find.byTooltip('Назад'), findsOneWidget);
   });
 
   testWidgets('OrderDetailsScreen: customer has no next step button', (
@@ -238,7 +276,7 @@ void main() {
   testWidgets('OrderDetailsScreen: repeat stays after the order is cancelled', (
     tester,
   ) async {
-    store.cancelOrder(106, byStaff: false);
+    store.cancelOrder(106);
     await tester.pumpWidget(
       MaterialApp(
         theme: buildAppTheme(),
@@ -308,7 +346,7 @@ void main() {
   testWidgets('OrderDetailsScreen: no code and no glow for a cancelled order', (
     tester,
   ) async {
-    store.cancelOrder(106, byStaff: false);
+    store.cancelOrder(106);
     await tester.pumpWidget(
       MaterialApp(
         theme: buildAppTheme(),
@@ -344,11 +382,11 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
     store.addCartItem(store.findProduct(11)!, quantity: 20);
-    final order = store.placeOrder(
+    final order = (store.placeOrder(
       pickupTime: DateTime(2026, 11, 16, 15, 0),
       paymentMethod: PaymentMethod.cash,
       comment: 'Без пакета, пожалуйста. ' * 8,
-    )!;
+    ) as OrderPlaced).order;
     await tester.pumpWidget(
       MaterialApp(
         theme: buildAppTheme(),

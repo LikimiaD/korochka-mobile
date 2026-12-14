@@ -18,7 +18,7 @@ void main() {
       phone: '8 (900) 123-45-67',
       password: '1234',
     );
-    expect(registered, isTrue);
+    expect(registered, RegisterResult.success);
     expect(store.currentAccount!.name, 'Лики');
     expect(store.currentAccount!.phone, '+79001234567');
     expect(store.currentAccount!.isStaff, isFalse);
@@ -32,7 +32,7 @@ void main() {
       phone: '+7 900 123 45 67',
       password: '5678',
     );
-    expect(registered, isFalse);
+    expect(registered, RegisterResult.phoneTaken);
     expect(store.currentAccount, isNull);
     expect(
       store.registerAccount(
@@ -40,22 +40,22 @@ void main() {
         phone: '+79990000000',
         password: '1234',
       ),
-      isFalse,
+      RegisterResult.phoneTaken,
     );
   });
 
   test('registerAccount: invalid name, phone or password', () {
     expect(
       store.registerAccount(name: 'А', phone: '89001234567', password: '1234'),
-      isFalse,
+      RegisterResult.invalidName,
     );
     expect(
       store.registerAccount(name: 'Лики', phone: '123', password: '1234'),
-      isFalse,
+      RegisterResult.invalidPhone,
     );
     expect(
       store.registerAccount(name: 'Лики', phone: '89001234567', password: '12'),
-      isFalse,
+      RegisterResult.invalidPassword,
     );
     expect(store.currentAccount, isNull);
   });
@@ -128,7 +128,7 @@ void main() {
       phone: '89001234567',
       password: '1234',
     );
-    expect(registered, isFalse);
+    expect(registered, RegisterResult.closed);
     expect(closedStore.currentAccount, isNull);
     expect(
       closedStore.loginAccount(phone: '89001234567', password: '1234'),

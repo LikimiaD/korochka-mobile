@@ -89,10 +89,10 @@ void main() {
   testWidgets('ReviewsScreen: button opens the form', (tester) async {
     store.registerAccount(name: 'Лики', phone: '89001234567', password: '1234');
     store.addCartItem(store.findProduct(5)!);
-    final order = store.placeOrder(
+    final order = (store.placeOrder(
       pickupTime: DateTime(2026, 11, 16, 12, 0),
       paymentMethod: PaymentMethod.cash,
-    )!;
+    ) as OrderPlaced).order;
     store.advanceOrderStatus(order.number);
     store.advanceOrderStatus(order.number);
     store.advanceOrderStatus(order.number);
@@ -116,10 +116,10 @@ void main() {
   ) async {
     store.registerAccount(name: 'Лики', phone: '89001234567', password: '1234');
     store.addCartItem(store.findProduct(5)!);
-    final order = store.placeOrder(
+    final order = (store.placeOrder(
       pickupTime: DateTime(2026, 11, 16, 12, 0),
       paymentMethod: PaymentMethod.cash,
-    )!;
+    ) as OrderPlaced).order;
     store.advanceOrderStatus(order.number);
     store.advanceOrderStatus(order.number);
     store.advanceOrderStatus(order.number);

@@ -49,8 +49,9 @@ void main() {
   testWidgets('StaffOrdersScreen: placeholder when the filter is empty', (
     tester,
   ) async {
-    store.cancelOrder(104, byStaff: true);
-    store.cancelOrder(105, byStaff: true);
+    store.loginAccount(phone: '+79990000000', password: 'admin');
+    store.cancelOrder(104);
+    store.cancelOrder(105);
     await tester.pumpWidget(
       MaterialApp(
         theme: buildAppTheme(),
@@ -99,8 +100,9 @@ void main() {
   testWidgets('StaffOrdersScreen: receipt icon when the list is empty', (
     tester,
   ) async {
-    store.cancelOrder(104, byStaff: true);
-    store.cancelOrder(105, byStaff: true);
+    store.loginAccount(phone: '+79990000000', password: 'admin');
+    store.cancelOrder(104);
+    store.cancelOrder(105);
     await tester.pumpWidget(
       DefaultAssetBundle(
         bundle: EmptyAssetBundle(),
@@ -120,8 +122,9 @@ void main() {
     tester.view.physicalSize = const Size(320, 640);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
-    store.cancelOrder(104, byStaff: true);
-    store.cancelOrder(105, byStaff: true);
+    store.loginAccount(phone: '+79990000000', password: 'admin');
+    store.cancelOrder(104);
+    store.cancelOrder(105);
     await tester.pumpWidget(
       MaterialApp(
         theme: buildAppTheme(),

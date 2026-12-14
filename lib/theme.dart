@@ -28,7 +28,7 @@ ThemeData buildAppTheme({Brightness brightness = Brightness.light}) {
   final glass = plate.withValues(alpha: glassOpacity);
   final rim = BorderSide(color: plate.withValues(alpha: glassRimOpacity));
   final tab = brightness == Brightness.dark ? AppColors.darkTab : plate;
-  return ThemeData(
+  final theme = ThemeData(
     colorScheme: scheme,
     textTheme: _buildTextTheme(scheme),
     appBarTheme: const AppBarThemeData(
@@ -85,12 +85,6 @@ ThemeData buildAppTheme({Brightness brightness = Brightness.light}) {
       floatingLabelBehavior: FloatingLabelBehavior.always,
       errorMaxLines: 2,
     ),
-    snackBarTheme: SnackBarThemeData(
-      behavior: SnackBarBehavior.floating,
-      backgroundColor: scheme.surfaceBright,
-      contentTextStyle: const TextStyle(color: AppColors.text, fontSize: 16),
-      shape: const StadiumBorder(),
-    ),
     dialogTheme: DialogThemeData(
       backgroundColor: plate,
       shape: const RoundedRectangleBorder(
@@ -111,6 +105,16 @@ ThemeData buildAppTheme({Brightness brightness = Brightness.light}) {
       backgroundColor: Colors.transparent,
       indicatorColor: tab,
       iconTheme: WidgetStatePropertyAll(IconThemeData(color: scheme.onSurface)),
+    ),
+  );
+  return theme.copyWith(
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: scheme.surfaceBright,
+      contentTextStyle: theme.textTheme.bodyLarge?.copyWith(
+        color: AppColors.text,
+      ),
+      shape: const StadiumBorder(),
     ),
   );
 }

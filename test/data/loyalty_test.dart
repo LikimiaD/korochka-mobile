@@ -44,7 +44,7 @@ void main() {
   });
 
   test('buildLoyaltyCard: cancelled order gives no stamp', () {
-    store.cancelOrder(106, byStaff: false);
+    store.cancelOrder(106);
     expect(buildLoyaltyCard(store.myOrders).stamps, 0);
   });
 

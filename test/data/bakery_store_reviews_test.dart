@@ -37,10 +37,10 @@ void main() {
     expect(store.canAddReview(5), isFalse);
 
     store.addCartItem(store.findProduct(5)!);
-    final order = store.placeOrder(
+    final order = (store.placeOrder(
       pickupTime: DateTime(2026, 11, 16, 12, 0),
       paymentMethod: PaymentMethod.cash,
-    )!;
+    ) as OrderPlaced).order;
     expect(order.status, OrderStatus.created);
     expect(store.canAddReview(5), isFalse);
 
@@ -55,10 +55,10 @@ void main() {
   test('canAddReview: belongs to the current customer', () {
     store.registerAccount(name: 'Лики', phone: '89001234567', password: '1234');
     store.addCartItem(store.findProduct(5)!);
-    final order = store.placeOrder(
+    final order = (store.placeOrder(
       pickupTime: DateTime(2026, 11, 16, 12, 0),
       paymentMethod: PaymentMethod.cash,
-    )!;
+    ) as OrderPlaced).order;
     store.advanceOrderStatus(order.number);
     store.advanceOrderStatus(order.number);
     store.advanceOrderStatus(order.number);
@@ -76,10 +76,10 @@ void main() {
   test('addReview: one review per customer', () {
     store.registerAccount(name: 'Лики', phone: '89001234567', password: '1234');
     store.addCartItem(store.findProduct(5)!);
-    final order = store.placeOrder(
+    final order = (store.placeOrder(
       pickupTime: DateTime(2026, 11, 16, 12, 0),
       paymentMethod: PaymentMethod.cash,
-    )!;
+    ) as OrderPlaced).order;
     store.advanceOrderStatus(order.number);
     store.advanceOrderStatus(order.number);
     store.advanceOrderStatus(order.number);
@@ -107,10 +107,10 @@ void main() {
   test('addReview: invalid input', () {
     store.registerAccount(name: 'Лики', phone: '89001234567', password: '1234');
     store.addCartItem(store.findProduct(5)!);
-    final order = store.placeOrder(
+    final order = (store.placeOrder(
       pickupTime: DateTime(2026, 11, 16, 12, 0),
       paymentMethod: PaymentMethod.cash,
-    )!;
+    ) as OrderPlaced).order;
     store.advanceOrderStatus(order.number);
     store.advanceOrderStatus(order.number);
     store.advanceOrderStatus(order.number);
@@ -131,10 +131,10 @@ void main() {
     expect(store.hasOwnReview(5), isFalse);
     store.registerAccount(name: 'Лики', phone: '89001234567', password: '1234');
     store.addCartItem(store.findProduct(5)!);
-    final order = store.placeOrder(
+    final order = (store.placeOrder(
       pickupTime: DateTime(2026, 11, 16, 12, 0),
       paymentMethod: PaymentMethod.cash,
-    )!;
+    ) as OrderPlaced).order;
     store.advanceOrderStatus(order.number);
     store.advanceOrderStatus(order.number);
     store.advanceOrderStatus(order.number);

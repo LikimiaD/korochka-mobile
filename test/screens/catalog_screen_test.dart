@@ -46,6 +46,24 @@ void main() {
     expect(store.getCartQuantity(1), 1);
   });
 
+  testWidgets('CatalogScreen: plus button says when the limit is reached', (
+    tester,
+  ) async {
+    store.addCartItem(store.findProduct(1)!, quantity: 20);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: Scaffold(body: CatalogScreen(store: store)),
+      ),
+    );
+    await tester.ensureVisible(find.byKey(const Key('add_1')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('add_1')));
+    await tester.pump();
+    expect(store.getCartQuantity(1), 20);
+    expect(find.text('В корзине уже максимум — 20 шт.'), findsOneWidget);
+  });
+
   testWidgets('CatalogScreen: product out of stock has no plus button', (
     tester,
   ) async {

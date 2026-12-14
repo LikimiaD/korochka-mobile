@@ -48,7 +48,8 @@ void main() {
   });
 
   test('buildSalesReport: cancelled order is counted as cancelled', () {
-    store.cancelOrder(105, byStaff: true);
+    store.loginAccount(phone: '+79990000000', password: 'admin');
+    store.cancelOrder(105);
     final report = buildSalesReport(store.orders, store.now);
     expect(report.ordersCount, 4);
     expect(report.cancelledCount, 1);

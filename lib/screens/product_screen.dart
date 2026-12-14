@@ -2,6 +2,7 @@ import 'package:korochka/data/bake_schedule.dart';
 import 'package:korochka/data/bakery_store.dart';
 import 'package:korochka/format/datetime.dart';
 import 'package:korochka/format/price.dart';
+import 'package:korochka/models/cart_item.dart';
 import 'package:korochka/models/product.dart';
 import 'package:korochka/screens/reviews_screen.dart';
 import 'package:korochka/screens/story_screen.dart';
@@ -39,10 +40,15 @@ class _ProductScreenState extends State<ProductScreen> {
   }
 
   void _addCartItem() {
-    widget.store.addCartItem(widget.product, quantity: _quantity);
+    final result = widget.store.addCartItem(
+      widget.product,
+      quantity: _quantity,
+    );
     ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('Добавлено в корзину')));
-    Navigator.pop(context);
+        .showSnackBar(SnackBar(content: Text(result.message)));
+    if (result != CartAddResult.unavailable) {
+      Navigator.pop(context);
+    }
   }
 
   void _openReviews() {

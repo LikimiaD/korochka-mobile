@@ -48,13 +48,14 @@ class _ReviewFormSheetState extends State<ReviewFormSheet> {
     if (_ratingError != null || _textError != null) {
       return;
     }
-    widget.store.addReview(
+    final added = widget.store.addReview(
       productId: widget.product.id,
       rating: _rating,
       text: _text,
     );
+    final message = added ? 'Спасибо за отзыв' : 'Не удалось сохранить отзыв';
     ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('Спасибо за отзыв')));
+        .showSnackBar(SnackBar(content: Text(message)));
     Navigator.pop(context);
   }
 
