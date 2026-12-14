@@ -51,11 +51,7 @@ void main() {
   });
 
   testWidgets('ReviewsScreen: locked', (tester) async {
-    store.registerAccount(
-      name: 'Лики',
-      phone: '89001234567',
-      password: '1234',
-    );
+    store.registerAccount(name: 'Лики', phone: '89001234567', password: '1234');
     await tester.pumpWidget(
       MaterialApp(
         theme: buildAppTheme(),
@@ -91,11 +87,7 @@ void main() {
   });
 
   testWidgets('ReviewsScreen: button opens the form', (tester) async {
-    store.registerAccount(
-      name: 'Лики',
-      phone: '89001234567',
-      password: '1234',
-    );
+    store.registerAccount(name: 'Лики', phone: '89001234567', password: '1234');
     store.addCartItem(store.findProduct(5)!);
     final order = store.placeOrder(
       pickupTime: DateTime(2026, 11, 16, 12, 0),
@@ -122,11 +114,7 @@ void main() {
   testWidgets('ReviewsScreen: own review hides the button and the lock', (
     tester,
   ) async {
-    store.registerAccount(
-      name: 'Лики',
-      phone: '89001234567',
-      password: '1234',
-    );
+    store.registerAccount(name: 'Лики', phone: '89001234567', password: '1234');
     store.addCartItem(store.findProduct(5)!);
     final order = store.placeOrder(
       pickupTime: DateTime(2026, 11, 16, 12, 0),
@@ -155,11 +143,7 @@ void main() {
     tester.view.physicalSize = const Size(320, 640);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
-    store.registerAccount(
-      name: 'Лики',
-      phone: '89001234567',
-      password: '1234',
-    );
+    store.registerAccount(name: 'Лики', phone: '89001234567', password: '1234');
     await tester.pumpWidget(
       MaterialApp(
         theme: buildAppTheme(),

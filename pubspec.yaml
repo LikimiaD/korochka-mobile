@@ -1,10 +1,11 @@
 name: korochka
-description: "A new Flutter project."
+description: "Предзаказ свежей выпечки в пекарне «Корочка»."
 publish_to: 'none'
 version: 1.0.0+1
 
 environment:
   sdk: ^3.14.0
+  flutter: ">=3.50.0"
 
 dependencies:
   flutter:

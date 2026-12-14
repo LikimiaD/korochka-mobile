@@ -20,11 +20,7 @@ void main() {
 
   test('themeMode: stays after logout', () {
     final store = BakeryStore(now: DateTime(2026, 11, 16, 10, 0));
-    store.registerAccount(
-      name: 'Лики',
-      phone: '89001234567',
-      password: '1234',
-    );
+    store.registerAccount(name: 'Лики', phone: '89001234567', password: '1234');
     store.setThemeMode(ThemeMode.dark);
     store.logoutAccount();
     expect(store.themeMode, ThemeMode.dark);

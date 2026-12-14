@@ -35,11 +35,7 @@ void main() {
   });
 
   test('listStaffOrders: sorted by pickup time, not by number', () {
-    store.registerAccount(
-      name: 'Лики',
-      phone: '89001234567',
-      password: '1234',
-    );
+    store.registerAccount(name: 'Лики', phone: '89001234567', password: '1234');
     store.addCartItem(store.findProduct(5)!);
     store.placeOrder(
       pickupTime: DateTime(2026, 11, 16, 11, 30),

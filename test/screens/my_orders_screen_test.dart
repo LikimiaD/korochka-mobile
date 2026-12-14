@@ -28,11 +28,7 @@ void main() {
   testWidgets('MyOrdersScreen: shows own order and opens details', (
     tester,
   ) async {
-    store.registerAccount(
-      name: 'Лики',
-      phone: '89001234567',
-      password: '1234',
-    );
+    store.registerAccount(name: 'Лики', phone: '89001234567', password: '1234');
     store.addCartItem(store.findProduct(5)!, quantity: 2);
     store.addCartItem(store.findProduct(12)!);
     store.placeOrder(
@@ -80,11 +76,7 @@ void main() {
     tester.view.physicalSize = const Size(320, 640);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
-    store.registerAccount(
-      name: 'Лики',
-      phone: '89001234567',
-      password: '1234',
-    );
+    store.registerAccount(name: 'Лики', phone: '89001234567', password: '1234');
     store.addCartItem(store.findProduct(11)!, quantity: 20);
     store.placeOrder(
       pickupTime: DateTime(2026, 11, 16, 14, 30),

@@ -30,11 +30,7 @@ void main() {
   });
 
   test('myOrders: only orders of the logged-in customer', () {
-    store.registerAccount(
-      name: 'Лики',
-      phone: '89001234567',
-      password: '1234',
-    );
+    store.registerAccount(name: 'Лики', phone: '89001234567', password: '1234');
     store.addCartItem(store.findProduct(5)!, quantity: 2);
     store.addCartItem(store.findProduct(12)!);
     store.placeOrder(
@@ -51,11 +47,7 @@ void main() {
   });
 
   test('placeOrder', () {
-    store.registerAccount(
-      name: 'Лики',
-      phone: '89001234567',
-      password: '1234',
-    );
+    store.registerAccount(name: 'Лики', phone: '89001234567', password: '1234');
     store.addCartItem(store.findProduct(5)!, quantity: 2);
     store.addCartItem(store.findProduct(12)!);
     final order = store.placeOrder(
@@ -88,11 +80,7 @@ void main() {
   });
 
   test('placeOrder: empty cart', () {
-    store.registerAccount(
-      name: 'Лики',
-      phone: '89001234567',
-      password: '1234',
-    );
+    store.registerAccount(name: 'Лики', phone: '89001234567', password: '1234');
     store.addCartItem(store.findProduct(5)!, quantity: 2);
     store.addCartItem(store.findProduct(12)!);
     store.placeOrder(
@@ -109,11 +97,7 @@ void main() {
   });
 
   test('placeOrder: product out of stock in the cart', () {
-    store.registerAccount(
-      name: 'Лики',
-      phone: '89001234567',
-      password: '1234',
-    );
+    store.registerAccount(name: 'Лики', phone: '89001234567', password: '1234');
     store.addCartItem(store.findProduct(5)!);
     store.setProductAvailability(5, false);
     final order = store.placeOrder(

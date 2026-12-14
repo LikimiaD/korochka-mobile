@@ -96,11 +96,7 @@ void main() {
   });
 
   testWidgets('AuthScreen: taken phone is not registered', (tester) async {
-    store.registerAccount(
-      name: 'Лики',
-      phone: '89001234567',
-      password: '1234',
-    );
+    store.registerAccount(name: 'Лики', phone: '89001234567', password: '1234');
     store.logoutAccount();
     await tester.pumpWidget(KorochkaApp(store: store));
     await tester.tap(find.text('Регистрация'));
@@ -121,11 +117,7 @@ void main() {
   testWidgets('AuthScreen: login with a wrong password shows an error', (
     tester,
   ) async {
-    store.registerAccount(
-      name: 'Лики',
-      phone: '89001234567',
-      password: '1234',
-    );
+    store.registerAccount(name: 'Лики', phone: '89001234567', password: '1234');
     store.logoutAccount();
     await tester.pumpWidget(KorochkaApp(store: store));
     await tester.enterText(find.byKey(const Key('phone_field')), '89001234567');
@@ -138,11 +130,7 @@ void main() {
   });
 
   testWidgets('AuthScreen: login and logout', (tester) async {
-    store.registerAccount(
-      name: 'Лики',
-      phone: '89001234567',
-      password: '1234',
-    );
+    store.registerAccount(name: 'Лики', phone: '89001234567', password: '1234');
     store.logoutAccount();
     await tester.pumpWidget(KorochkaApp(store: store));
     await tester.enterText(find.byKey(const Key('phone_field')), '89001234567');
@@ -184,11 +172,7 @@ void main() {
   testWidgets('AuthScreen: customer login does not open the staff panel', (
     tester,
   ) async {
-    store.registerAccount(
-      name: 'Лики',
-      phone: '89001234567',
-      password: '1234',
-    );
+    store.registerAccount(name: 'Лики', phone: '89001234567', password: '1234');
     store.logoutAccount();
     await tester.pumpWidget(KorochkaApp(store: store));
     await tester.enterText(find.byKey(const Key('phone_field')), '89001234567');

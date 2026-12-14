@@ -33,11 +33,7 @@ void main() {
     expect(store.canAddReview(5), isFalse);
     store.logoutAccount();
 
-    store.registerAccount(
-      name: 'Лики',
-      phone: '89001234567',
-      password: '1234',
-    );
+    store.registerAccount(name: 'Лики', phone: '89001234567', password: '1234');
     expect(store.canAddReview(5), isFalse);
 
     store.addCartItem(store.findProduct(5)!);
@@ -57,11 +53,7 @@ void main() {
   });
 
   test('canAddReview: belongs to the current customer', () {
-    store.registerAccount(
-      name: 'Лики',
-      phone: '89001234567',
-      password: '1234',
-    );
+    store.registerAccount(name: 'Лики', phone: '89001234567', password: '1234');
     store.addCartItem(store.findProduct(5)!);
     final order = store.placeOrder(
       pickupTime: DateTime(2026, 11, 16, 12, 0),
@@ -82,11 +74,7 @@ void main() {
   });
 
   test('addReview: one review per customer', () {
-    store.registerAccount(
-      name: 'Лики',
-      phone: '89001234567',
-      password: '1234',
-    );
+    store.registerAccount(name: 'Лики', phone: '89001234567', password: '1234');
     store.addCartItem(store.findProduct(5)!);
     final order = store.placeOrder(
       pickupTime: DateTime(2026, 11, 16, 12, 0),
@@ -117,11 +105,7 @@ void main() {
   });
 
   test('addReview: invalid input', () {
-    store.registerAccount(
-      name: 'Лики',
-      phone: '89001234567',
-      password: '1234',
-    );
+    store.registerAccount(name: 'Лики', phone: '89001234567', password: '1234');
     store.addCartItem(store.findProduct(5)!);
     final order = store.placeOrder(
       pickupTime: DateTime(2026, 11, 16, 12, 0),
@@ -138,22 +122,14 @@ void main() {
   });
 
   test('addReview: not allowed without a completed order', () {
-    store.registerAccount(
-      name: 'Лики',
-      phone: '89001234567',
-      password: '1234',
-    );
+    store.registerAccount(name: 'Лики', phone: '89001234567', password: '1234');
     expect(store.addReview(productId: 5, rating: 5, text: 'Хорошо'), isFalse);
     expect(store.listReviews(5).length, 3);
   });
 
   test('hasOwnReview', () {
     expect(store.hasOwnReview(5), isFalse);
-    store.registerAccount(
-      name: 'Лики',
-      phone: '89001234567',
-      password: '1234',
-    );
+    store.registerAccount(name: 'Лики', phone: '89001234567', password: '1234');
     store.addCartItem(store.findProduct(5)!);
     final order = store.placeOrder(
       pickupTime: DateTime(2026, 11, 16, 12, 0),

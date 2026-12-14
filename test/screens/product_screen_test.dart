@@ -227,11 +227,7 @@ void main() {
   });
 
   testWidgets('ProductScreen: new review appears after return', (tester) async {
-    store.registerAccount(
-      name: 'Лики',
-      phone: '89001234567',
-      password: '1234',
-    );
+    store.registerAccount(name: 'Лики', phone: '89001234567', password: '1234');
     store.addCartItem(store.findProduct(5)!);
     final order = store.placeOrder(
       pickupTime: DateTime(2026, 11, 16, 12, 0),

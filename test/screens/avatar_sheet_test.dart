@@ -11,11 +11,7 @@ void main() {
 
   setUp(() {
     store = BakeryStore(now: DateTime(2026, 11, 16, 10, 0));
-    store.registerAccount(
-      name: 'Лики',
-      phone: '89001234567',
-      password: '1234',
-    );
+    store.registerAccount(name: 'Лики', phone: '89001234567', password: '1234');
   });
 
   testWidgets('AvatarSheet: choosing an avatar', (tester) async {

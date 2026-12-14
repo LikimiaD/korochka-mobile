@@ -10,11 +10,7 @@ void main() {
   });
 
   test('activeOrder: newest unfinished order', () {
-    store.registerAccount(
-      name: 'Лики',
-      phone: '89001234567',
-      password: '1234',
-    );
+    store.registerAccount(name: 'Лики', phone: '89001234567', password: '1234');
     expect(store.activeOrder, isNull);
     store.addCartItem(store.findProduct(5)!);
     final first = store.placeOrder(
@@ -39,11 +35,7 @@ void main() {
   });
 
   test('activeOrder: belongs to the current customer', () {
-    store.registerAccount(
-      name: 'Лики',
-      phone: '89001234567',
-      password: '1234',
-    );
+    store.registerAccount(name: 'Лики', phone: '89001234567', password: '1234');
     store.addCartItem(store.findProduct(5)!);
     store.placeOrder(
       pickupTime: DateTime(2026, 11, 16, 14, 30),

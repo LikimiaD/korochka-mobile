@@ -25,11 +25,7 @@ void main() {
   });
 
   test('registerAccount: phone is already taken', () {
-    store.registerAccount(
-      name: 'Лики',
-      phone: '89001234567',
-      password: '1234',
-    );
+    store.registerAccount(name: 'Лики', phone: '89001234567', password: '1234');
     store.logoutAccount();
     final registered = store.registerAccount(
       name: 'Другой',
@@ -58,11 +54,7 @@ void main() {
       isFalse,
     );
     expect(
-      store.registerAccount(
-        name: 'Лики',
-        phone: '89001234567',
-        password: '12',
-      ),
+      store.registerAccount(name: 'Лики', phone: '89001234567', password: '12'),
       isFalse,
     );
     expect(store.currentAccount, isNull);
@@ -78,11 +70,7 @@ void main() {
   });
 
   test('loginAccount: phone in any format', () {
-    store.registerAccount(
-      name: 'Лики',
-      phone: '89001234567',
-      password: '1234',
-    );
+    store.registerAccount(name: 'Лики', phone: '89001234567', password: '1234');
     store.logoutAccount();
     expect(
       store.loginAccount(phone: '+7 900 123 45 67', password: '1234'),
@@ -92,11 +80,7 @@ void main() {
   });
 
   test('loginAccount: wrong password or phone', () {
-    store.registerAccount(
-      name: 'Лики',
-      phone: '89001234567',
-      password: '1234',
-    );
+    store.registerAccount(name: 'Лики', phone: '89001234567', password: '1234');
     store.logoutAccount();
     expect(store.loginAccount(phone: '89001234567', password: 'нет'), isFalse);
     expect(store.loginAccount(phone: '89009999999', password: '1234'), isFalse);
@@ -104,11 +88,7 @@ void main() {
   });
 
   test('logoutAccount', () {
-    store.registerAccount(
-      name: 'Лики',
-      phone: '89001234567',
-      password: '1234',
-    );
+    store.registerAccount(name: 'Лики', phone: '89001234567', password: '1234');
     store.addCartItem(store.findProduct(5)!);
     store.logoutAccount();
     expect(store.currentAccount, isNull);
@@ -118,11 +98,7 @@ void main() {
   test('registerAccount and logoutAccount notify listeners', () {
     var calls = 0;
     store.addListener(() => calls++);
-    store.registerAccount(
-      name: 'Лики',
-      phone: '89001234567',
-      password: '1234',
-    );
+    store.registerAccount(name: 'Лики', phone: '89001234567', password: '1234');
     expect(calls, greaterThan(0));
     calls = 0;
     store.logoutAccount();

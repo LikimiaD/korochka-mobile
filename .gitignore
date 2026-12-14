@@ -2,8 +2,7 @@
 # .dart_tool/, .idea/, .vscode/, .gradle/, .cxx/, .kotlin/, .symlinks/,
 # .pub-cache/, .pub/, .fvm/, .project-tools/, .swiftpm/, .build/ ...
 .*/
-# Uncomment once CI workflows appear:
-# !.github/
+!.github/
 
 # OS
 .DS_Store
