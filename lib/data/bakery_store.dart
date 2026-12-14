@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:korochka/data/passwords.dart';
 import 'package:korochka/data/pickup_slots.dart';
 import 'package:korochka/data/seed_accounts.dart';
 import 'package:korochka/data/seed_news.dart';
@@ -81,10 +82,12 @@ class BakeryStore extends ChangeNotifier {
     if (_findAccount(normalizedPhone) != null) {
       return RegisterResult.phoneTaken;
     }
+    final salt = createPasswordSalt();
     final account = Account(
       name: name.trim(),
       phone: normalizedPhone,
-      password: password,
+      passwordHash: hashPassword(password, salt),
+      passwordSalt: salt,
     );
     _accounts.add(account);
     _currentAccount = account;
@@ -98,7 +101,7 @@ class BakeryStore extends ChangeNotifier {
       return false;
     }
     final account = _findAccount(normalizedPhone);
-    if (account == null || account.password != password) {
+    if (account == null || !_isPasswordCorrect(account, password)) {
       return false;
     }
     _currentAccount = account;
@@ -117,13 +120,13 @@ class BakeryStore extends ChangeNotifier {
     if (account == null) {
       return;
     }
-    account.avatar = avatar;
+    _replaceCurrentAccount(account.copyWith(avatar: avatar));
     notifyListeners();
   }
 
   bool checkPassword(String password) {
     final account = _currentAccount;
-    return account != null && account.password == password;
+    return account != null && _isPasswordCorrect(account, password);
   }
 
   bool changePassword({required String current, required String next}) {
@@ -134,7 +137,13 @@ class BakeryStore extends ChangeNotifier {
     if (!isValidPassword(next)) {
       return false;
     }
-    account.password = next;
+    final salt = createPasswordSalt();
+    _replaceCurrentAccount(
+      account.copyWith(
+        passwordHash: hashPassword(next, salt),
+        passwordSalt: salt,
+      ),
+    );
     notifyListeners();
     return true;
   }
@@ -151,7 +160,17 @@ class BakeryStore extends ChangeNotifier {
   }
 
   void setProductAvailability(int productId, bool isAvailable) {
-    findProduct(productId)?.isAvailable = isAvailable;
+    final index = _products.indexWhere((product) => product.id == productId);
+    if (index == -1) {
+      return;
+    }
+    final product = _products[index].copyWith(isAvailable: isAvailable);
+    _products[index] = product;
+    for (var i = 0; i < _cart.length; i++) {
+      if (_cart[i].product.id == productId) {
+        _cart[i] = _cart[i].copyWith(product: product);
+      }
+    }
     notifyListeners();
   }
 
@@ -182,20 +201,22 @@ class BakeryStore extends ChangeNotifier {
   }
 
   CartAddResult addCartItem(Product product, {int quantity = 1}) {
-    if (!product.isAvailable) {
+    final currentProduct = findProduct(product.id);
+    if (currentProduct == null || !currentProduct.isAvailable) {
       return CartAddResult.unavailable;
     }
-    final item = _findCartItem(product.id);
-    final current = item?.quantity ?? 0;
+    final index = _cart.indexWhere((item) => item.product.id == product.id);
+    final current = index == -1 ? 0 : _cart[index].quantity;
     final wanted = current + quantity;
     final next = min(wanted, maxQuantityPerItem);
     if (next == current) {
       return CartAddResult.limitReached;
     }
-    if (item == null) {
-      _cart.add(CartItem(product: product, quantity: next));
+    final item = CartItem(product: currentProduct, quantity: next);
+    if (index == -1) {
+      _cart.add(item);
     } else {
-      item.quantity = next;
+      _cart[index] = item;
     }
     notifyListeners();
     if (next < wanted) {
@@ -205,13 +226,16 @@ class BakeryStore extends ChangeNotifier {
   }
 
   void changeCartQuantity(int productId, int delta) {
-    final item = _findCartItem(productId);
-    if (item == null) {
+    final index = _cart.indexWhere((item) => item.product.id == productId);
+    if (index == -1) {
       return;
     }
-    item.quantity = min(item.quantity + delta, maxQuantityPerItem);
-    if (item.quantity < 1) {
-      _cart.remove(item);
+    final item = _cart[index];
+    final quantity = min(item.quantity + delta, maxQuantityPerItem);
+    if (quantity < 1) {
+      _cart.removeAt(index);
+    } else {
+      _cart[index] = item.copyWith(quantity: quantity);
     }
     notifyListeners();
   }
@@ -320,7 +344,7 @@ class BakeryStore extends ChangeNotifier {
     if (nextStatus == null) {
       return false;
     }
-    order.status = nextStatus;
+    _replaceOrder(order.copyWith(status: nextStatus));
     notifyListeners();
     return true;
   }
@@ -356,7 +380,7 @@ class BakeryStore extends ChangeNotifier {
     if (!order.status.canBeCancelled(byStaff: byStaff)) {
       return false;
     }
-    order.status = OrderStatus.cancelled;
+    _replaceOrder(order.copyWith(status: OrderStatus.cancelled));
     notifyListeners();
     return true;
   }
@@ -439,6 +463,21 @@ class BakeryStore extends ChangeNotifier {
   }
 
   bool get _isStaffSignedIn => _currentAccount?.isStaff ?? false;
+
+  bool _isPasswordCorrect(Account account, String password) {
+    return hashPassword(password, account.passwordSalt) == account.passwordHash;
+  }
+
+  void _replaceCurrentAccount(Account account) {
+    final index = _accounts.indexWhere((item) => item.phone == account.phone);
+    _accounts[index] = account;
+    _currentAccount = account;
+  }
+
+  void _replaceOrder(Order order) {
+    final index = _orders.indexWhere((item) => item.number == order.number);
+    _orders[index] = order;
+  }
 
   bool _isOwnOrder(Order order) {
     final account = _currentAccount;

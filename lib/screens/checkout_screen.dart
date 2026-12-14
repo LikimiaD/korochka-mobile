@@ -10,6 +10,7 @@ import 'package:korochka/widgets/glass_icon_button.dart';
 import 'package:korochka/widgets/glass_panel.dart';
 import 'package:korochka/widgets/glow_background.dart';
 import 'package:korochka/widgets/order_placed_dialog.dart';
+import 'package:korochka/widgets/payment_switch.dart';
 import 'package:korochka/widgets/slot_chips.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -73,7 +74,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     }
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(builder: (context) => MyOrdersScreen(store: store)),
+      MaterialPageRoute<void>(
+        builder: (context) => MyOrdersScreen(store: store),
+      ),
     );
   }
 
@@ -82,7 +85,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     final account = widget.store.currentAccount;
     if (account == null) {
       return Scaffold(
-        appBar: AppBar(leading: _buildBackButton()),
+        appBar: AppBar(leading: const GlassBackButton()),
         body: Center(child: Text(OrderRejection.notSignedIn.message)),
       );
     }
@@ -90,7 +93,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       extendBody: true,
       extendBodyBehindAppBar: true,
       appBar: AppBar(
-        leading: _buildBackButton(),
+        leading: const GlassBackButton(),
         title: const FittedBox(
           fit: BoxFit.scaleDown,
           child: Text('Оформление заказа'),
@@ -101,16 +104,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         child: ListView(children: _buildForm(account.name, account.phone)),
       ),
       bottomNavigationBar: _buildSummary(),
-    );
-  }
-
-  Widget _buildBackButton() {
-    return Center(
-      child: GlassIconButton(
-        icon: Icons.arrow_back_ios_new,
-        tooltip: 'Назад',
-        onPressed: () => Navigator.pop(context),
-      ),
     );
   }
 
@@ -151,7 +144,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         ),
       const SizedBox(height: AppSpacing.s),
       _buildBlock(Text('Оплата при получении', style: text.titleLarge)),
-      _buildBlock(_buildPaymentSwitch()),
+      _buildBlock(
+        PaymentSwitch(
+          selected: _paymentMethod,
+          onChanged: (method) => setState(() => _paymentMethod = method),
+        ),
+      ),
       _buildBlock(
         TextField(
           key: const Key('comment_field'),
@@ -175,22 +173,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         AppSpacing.m,
       ),
       child: child,
-    );
-  }
-
-  Widget _buildPaymentSwitch() {
-    return SegmentedButton(
-      showSelectedIcon: false,
-      segments: [
-        for (final method in PaymentMethod.values)
-          ButtonSegment(value: method, label: Text(method.shortTitle)),
-      ],
-      selected: {_paymentMethod},
-      onSelectionChanged: (selection) {
-        setState(() {
-          _paymentMethod = selection.first;
-        });
-      },
     );
   }
 

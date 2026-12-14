@@ -32,13 +32,7 @@ class ReviewsScreen extends StatelessWidget {
         extendBody: true,
         extendBodyBehindAppBar: true,
         appBar: AppBar(
-          leading: Center(
-            child: GlassIconButton(
-              icon: Icons.arrow_back_ios_new,
-              tooltip: 'Назад',
-              onPressed: () => Navigator.pop(context),
-            ),
-          ),
+          leading: const GlassBackButton(),
           title: _buildTitle(context),
         ),
         body: _buildBody(context),

@@ -1,12 +1,12 @@
 import 'dart:ui';
 
 import 'package:korochka/data/bakery_store.dart';
-import 'package:korochka/format/datetime.dart';
 import 'package:korochka/models/order.dart';
 import 'package:korochka/theme.dart';
 import 'package:korochka/widgets/glass_icon_button.dart';
 import 'package:korochka/widgets/glass_panel.dart';
 import 'package:korochka/widgets/glow_background.dart';
+import 'package:korochka/widgets/order_info_plate.dart';
 import 'package:korochka/widgets/order_items_plate.dart';
 import 'package:korochka/widgets/order_tracker.dart';
 import 'package:korochka/widgets/status_chip.dart';
@@ -78,7 +78,7 @@ class OrderDetailsScreen extends StatelessWidget {
         final order = store.findOrder(orderNumber);
         if (order == null) {
           return Scaffold(
-            appBar: AppBar(leading: _buildBackButton(context)),
+            appBar: AppBar(leading: const GlassBackButton()),
             body: const Center(child: Text('Заказ не найден')),
           );
         }
@@ -86,7 +86,7 @@ class OrderDetailsScreen extends StatelessWidget {
         return Scaffold(
           extendBodyBehindAppBar: true,
           appBar: AppBar(
-            leading: _buildBackButton(context),
+            leading: const GlassBackButton(),
             title: Text('Заказ №${order.number}'),
             actions: [
               if (byStaff || isCancelled) StatusChip(status: order.status),
@@ -100,23 +100,20 @@ class OrderDetailsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildBackButton(BuildContext context) {
-    return Center(
-      child: GlassIconButton(
-        icon: Icons.arrow_back_ios_new,
-        tooltip: 'Назад',
-        onPressed: () => Navigator.pop(context),
-      ),
-    );
-  }
-
   Widget _buildBody(BuildContext context, Order order, bool isCancelled) {
     final details = Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
       child: ListView(
         children: [
           if (!byStaff) _buildTracker(context, order),
-          _buildInfo(context, order),
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.m),
+            child: OrderInfoPlate(
+              order: order,
+              now: store.now,
+              byStaff: byStaff,
+            ),
+          ),
           OrderItemsPlate(order: order),
           const SizedBox(height: AppSpacing.l),
         ],
@@ -138,35 +135,6 @@ class OrderDetailsScreen extends StatelessWidget {
           children: [
             OrderTracker(status: order.status),
             Text(order.status.customerNote),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildInfo(BuildContext context, Order order) {
-    final text = Theme.of(context).textTheme;
-    final pickup = formatPickup(order.pickupTime, store.now);
-    final showCode = !order.status.isFinal;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.m),
-      child: GlassPanel(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: AppSpacing.xs,
-          children: [
-            if (showCode && !byStaff) ...[
-              Text('Код выдачи', style: text.bodySmall),
-              Text('${order.pickupCode}', style: text.displaySmall),
-              Text('Назовите на кассе', style: text.bodySmall),
-              const Divider(),
-            ],
-            if (byStaff)
-              Text('Покупатель: ${order.customerName}, ${order.customerPhone}'),
-            Text('Получение: $pickup'),
-            Text('Оплата: ${order.paymentMethod.title}'),
-            if (order.comment.isNotEmpty) Text('Комментарий: ${order.comment}'),
-            if (showCode && byStaff) Text('Код выдачи: ${order.pickupCode}'),
           ],
         ),
       ),

@@ -21,7 +21,7 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen> {
   void _openOrder(Order order) {
     Navigator.push(
       context,
-      MaterialPageRoute(
+      MaterialPageRoute<void>(
         builder: (context) => OrderDetailsScreen(
           store: widget.store,
           orderNumber: order.number,

@@ -15,14 +15,31 @@ class Account {
   Account({
     required this.name,
     required this.phone,
-    required this.password,
+    required this.passwordHash,
+    required this.passwordSalt,
     this.isStaff = false,
     this.avatar = Avatar.croissant,
   });
 
   final String name;
   final String phone;
+  final String passwordHash;
+  final String passwordSalt;
   final bool isStaff;
-  String password;
-  Avatar avatar;
+  final Avatar avatar;
+
+  Account copyWith({
+    String? passwordHash,
+    String? passwordSalt,
+    Avatar? avatar,
+  }) {
+    return Account(
+      name: name,
+      phone: phone,
+      passwordHash: passwordHash ?? this.passwordHash,
+      passwordSalt: passwordSalt ?? this.passwordSalt,
+      isStaff: isStaff,
+      avatar: avatar ?? this.avatar,
+    );
+  }
 }

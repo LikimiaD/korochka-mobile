@@ -9,6 +9,8 @@ import 'package:korochka/widgets/glass_panel.dart';
 import 'package:korochka/widgets/order_capsule.dart';
 import 'package:material_ui/material_ui.dart';
 
+enum CustomerTab { catalog, cart, profile }
+
 class CustomerHome extends StatefulWidget {
   const CustomerHome({super.key, required this.store});
 
@@ -19,12 +21,12 @@ class CustomerHome extends StatefulWidget {
 }
 
 class _CustomerHomeState extends State<CustomerHome> {
-  int _tabIndex = 0;
+  CustomerTab _tab = CustomerTab.catalog;
 
   void _openOrder(Order order) {
     Navigator.push(
       context,
-      MaterialPageRoute(
+      MaterialPageRoute<void>(
         builder: (context) => OrderDetailsScreen(
           store: widget.store,
           orderNumber: order.number,
@@ -47,13 +49,11 @@ class _CustomerHomeState extends State<CustomerHome> {
   }
 
   Widget _buildBody() {
-    if (_tabIndex == 0) {
-      return CatalogScreen(store: widget.store);
-    }
-    if (_tabIndex == 1) {
-      return CartScreen(store: widget.store);
-    }
-    return ProfileScreen(store: widget.store);
+    return switch (_tab) {
+      CustomerTab.catalog => CatalogScreen(store: widget.store),
+      CustomerTab.cart => CartScreen(store: widget.store),
+      CustomerTab.profile => ProfileScreen(store: widget.store),
+    };
   }
 
   Widget _buildBottomPanel() {
@@ -84,11 +84,11 @@ class _CustomerHomeState extends State<CustomerHome> {
   Widget _buildNavigationBar() {
     final cartCount = widget.store.cartCount;
     return NavigationBar(
-      selectedIndex: _tabIndex,
+      selectedIndex: _tab.index,
       onDestinationSelected: (index) {
         ScaffoldMessenger.of(context).hideCurrentSnackBar();
         setState(() {
-          _tabIndex = index;
+          _tab = CustomerTab.values[index];
         });
       },
       destinations: [

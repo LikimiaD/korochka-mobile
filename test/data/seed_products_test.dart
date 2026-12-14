@@ -13,10 +13,10 @@ void main() {
     expect(products[4].price, 120);
   });
 
-  test('seedProducts: each call creates new products', () {
+  test('seedProducts: each call returns a new list', () {
     final first = seedProducts();
     final second = seedProducts();
-    first[0].isAvailable = false;
-    expect(second[0].isAvailable, isTrue);
+    first.clear();
+    expect(second.length, 14);
   });
 }

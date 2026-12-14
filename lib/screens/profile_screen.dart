@@ -26,7 +26,10 @@ class ProfileScreen extends StatelessWidget {
   final BakeryStore store;
 
   void _openScreen(BuildContext context, Widget screen) {
-    Navigator.push(context, MaterialPageRoute(builder: (context) => screen));
+    Navigator.push(
+      context,
+      MaterialPageRoute<void>(builder: (context) => screen),
+    );
   }
 
   void _openAvatarSheet(BuildContext context) {
@@ -49,7 +52,7 @@ class ProfileScreen extends StatelessWidget {
     store.logoutAccount();
     Navigator.pushAndRemoveUntil(
       context,
-      MaterialPageRoute(builder: (context) => AuthScreen(store: store)),
+      MaterialPageRoute<void>(builder: (context) => AuthScreen(store: store)),
       (route) => false,
     );
   }

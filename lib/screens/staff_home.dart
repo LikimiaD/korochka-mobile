@@ -8,6 +8,16 @@ import 'package:korochka/widgets/glass_panel.dart';
 import 'package:korochka/widgets/glow_background.dart';
 import 'package:material_ui/material_ui.dart';
 
+enum StaffTab {
+  orders('Очередь заказов'),
+  stock('Товары в наличии'),
+  report('Отчёт за сегодня');
+
+  const StaffTab(this.title);
+
+  final String title;
+}
+
 class StaffHome extends StatefulWidget {
   const StaffHome({super.key, required this.store});
 
@@ -18,25 +28,26 @@ class StaffHome extends StatefulWidget {
 }
 
 class _StaffHomeState extends State<StaffHome> {
-  int _tabIndex = 0;
+  StaffTab _tab = StaffTab.orders;
 
   void _logout() {
     widget.store.logoutAccount();
     Navigator.pushAndRemoveUntil(
       context,
-      MaterialPageRoute(builder: (context) => AuthScreen(store: widget.store)),
+      MaterialPageRoute<void>(
+        builder: (context) => AuthScreen(store: widget.store),
+      ),
       (route) => false,
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    const titles = ['Очередь заказов', 'Товары в наличии', 'Отчёт за сегодня'];
     return Scaffold(
       extendBody: true,
       extendBodyBehindAppBar: true,
       appBar: AppBar(
-        title: FittedBox(fit: BoxFit.scaleDown, child: Text(titles[_tabIndex])),
+        title: FittedBox(fit: BoxFit.scaleDown, child: Text(_tab.title)),
         titleTextStyle: Theme.of(context).textTheme.headlineMedium,
         actions: [
           IconButton(
@@ -67,21 +78,19 @@ class _StaffHomeState extends State<StaffHome> {
   }
 
   Widget _buildBody() {
-    if (_tabIndex == 0) {
-      return StaffOrdersScreen(store: widget.store);
-    }
-    if (_tabIndex == 1) {
-      return StockScreen(store: widget.store);
-    }
-    return ReportScreen(store: widget.store);
+    return switch (_tab) {
+      StaffTab.orders => StaffOrdersScreen(store: widget.store),
+      StaffTab.stock => StockScreen(store: widget.store),
+      StaffTab.report => ReportScreen(store: widget.store),
+    };
   }
 
   Widget _buildNavigationBar() {
     return NavigationBar(
-      selectedIndex: _tabIndex,
+      selectedIndex: _tab.index,
       onDestinationSelected: (index) {
         setState(() {
-          _tabIndex = index;
+          _tab = StaffTab.values[index];
         });
       },
       destinations: const [

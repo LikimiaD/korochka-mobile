@@ -103,27 +103,27 @@ void main() {
   });
 
   test('findNextBake: other category when nothing is available', () {
-    final products = seedProducts();
-    for (final product in products) {
-      if (product.category == ProductCategory.pastry) {
-        product.isAvailable = false;
-      }
-    }
+    final products = [
+      for (final product in seedProducts())
+        if (product.category == ProductCategory.pastry)
+          product.copyWith(isAvailable: false)
+        else
+          product,
+    ];
     final bake = findNextBake(products, DateTime(2026, 11, 16, 10, 0))!;
     expect(bake.product.id, 1);
     expect(bake.time, DateTime(2026, 11, 16, 12, 0));
   });
 
   test('findNextBake: null when nothing is available', () {
-    final products = seedProducts();
-    for (final product in products) {
-      if (product.category == ProductCategory.pastry) {
-        product.isAvailable = false;
-      }
-      if (product.category == ProductCategory.bread) {
-        product.isAvailable = false;
-      }
-    }
+    final products = [
+      for (final product in seedProducts())
+        if (product.category == ProductCategory.pastry ||
+            product.category == ProductCategory.bread)
+          product.copyWith(isAvailable: false)
+        else
+          product,
+    ];
     expect(findNextBake(products, DateTime(2026, 11, 16, 10, 0)), isNull);
   });
 }

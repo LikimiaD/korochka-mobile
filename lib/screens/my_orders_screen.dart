@@ -15,7 +15,7 @@ class MyOrdersScreen extends StatelessWidget {
   void _openOrder(BuildContext context, Order order) {
     Navigator.push(
       context,
-      MaterialPageRoute(
+      MaterialPageRoute<void>(
         builder: (context) => OrderDetailsScreen(
           store: store,
           orderNumber: order.number,
@@ -29,13 +29,7 @@ class MyOrdersScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        leading: Center(
-          child: GlassIconButton(
-            icon: Icons.arrow_back_ios_new,
-            tooltip: 'Назад',
-            onPressed: () => Navigator.pop(context),
-          ),
-        ),
+        leading: const GlassBackButton(),
         title: const Text('Мои заказы'),
       ),
       body: ListenableBuilder(

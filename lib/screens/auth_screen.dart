@@ -106,7 +106,7 @@ class _AuthScreenState extends State<AuthScreen> {
     }
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(builder: (context) => home),
+      MaterialPageRoute<void>(builder: (context) => home),
     );
   }
 

@@ -6,6 +6,7 @@ import 'package:korochka/widgets/product_capsule.dart';
 import 'package:korochka/widgets/story_author.dart';
 import 'package:korochka/widgets/story_image.dart';
 import 'package:korochka/widgets/story_shade.dart';
+import 'package:korochka/widgets/story_tap_zones.dart';
 import 'package:material_ui/material_ui.dart';
 
 class StoryScreen extends StatefulWidget {
@@ -105,7 +106,7 @@ class _StoryScreenState extends State<StoryScreen> {
           children: [
             StoryImage(story: story, iconSize: 64),
             const StoryShade(),
-            _buildTapZones(),
+            StoryTapZones(onPrevious: _showPrevious, onNext: _showNext),
             SafeArea(
               minimum: const EdgeInsets.all(AppSpacing.l),
               child: Column(
@@ -137,26 +138,6 @@ class _StoryScreenState extends State<StoryScreen> {
         ),
         child: ProductCapsule(product: widget.product, onAdd: _addCartItem),
       ),
-    );
-  }
-
-  Widget _buildTapZones() {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Expanded(
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: _showPrevious,
-          ),
-        ),
-        Expanded(
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: _showNext,
-          ),
-        ),
-      ],
     );
   }
 

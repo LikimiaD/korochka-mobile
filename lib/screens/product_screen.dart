@@ -54,7 +54,7 @@ class _ProductScreenState extends State<ProductScreen> {
   void _openReviews() {
     Navigator.push(
       context,
-      MaterialPageRoute(
+      MaterialPageRoute<void>(
         builder: (context) =>
             ReviewsScreen(store: widget.store, product: widget.product),
       ),
@@ -64,7 +64,7 @@ class _ProductScreenState extends State<ProductScreen> {
   void _openStory(int index) {
     Navigator.push(
       context,
-      MaterialPageRoute(
+      MaterialPageRoute<void>(
         builder: (context) => StoryScreen(
           store: widget.store,
           product: widget.product,
@@ -80,15 +80,7 @@ class _ProductScreenState extends State<ProductScreen> {
     return Scaffold(
       extendBody: true,
       extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        leading: Center(
-          child: GlassIconButton(
-            icon: Icons.arrow_back_ios_new,
-            tooltip: 'Назад',
-            onPressed: () => Navigator.pop(context),
-          ),
-        ),
-      ),
+      appBar: AppBar(leading: const GlassBackButton()),
       body: GlowBackground(
         glow: const Alignment(0, -0.8),
         child: Padding(

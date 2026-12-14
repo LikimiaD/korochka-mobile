@@ -27,3 +27,18 @@ class GlassIconButton extends StatelessWidget {
     );
   }
 }
+
+class GlassBackButton extends StatelessWidget {
+  const GlassBackButton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: GlassIconButton(
+        icon: Icons.arrow_back_ios_new,
+        tooltip: 'Назад',
+        onPressed: () => Navigator.pop(context),
+      ),
+    );
+  }
+}

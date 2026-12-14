@@ -26,5 +26,17 @@ class Product {
   final int price;
   final String weight;
   final String description;
-  bool isAvailable;
+  final bool isAvailable;
+
+  Product copyWith({bool? isAvailable}) {
+    return Product(
+      id: id,
+      name: name,
+      category: category,
+      price: price,
+      weight: weight,
+      description: description,
+      isAvailable: isAvailable ?? this.isAvailable,
+    );
+  }
 }

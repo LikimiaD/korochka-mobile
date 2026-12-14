@@ -100,7 +100,7 @@ class Order {
   final PaymentMethod paymentMethod;
   final DateTime createdAt;
   final String comment;
-  OrderStatus status;
+  final OrderStatus status;
 
   int get total {
     var sum = 0;
@@ -111,4 +111,18 @@ class Order {
   }
 
   int get pickupCode => 100 + number * 37 % 900;
+
+  Order copyWith({OrderStatus? status}) {
+    return Order(
+      number: number,
+      items: items,
+      customerName: customerName,
+      customerPhone: customerPhone,
+      pickupTime: pickupTime,
+      paymentMethod: paymentMethod,
+      createdAt: createdAt,
+      comment: comment,
+      status: status ?? this.status,
+    );
+  }
 }

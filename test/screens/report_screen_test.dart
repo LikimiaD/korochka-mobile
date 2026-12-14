@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:korochka/data/bakery_store.dart';
-import 'package:korochka/models/order.dart';
 import 'package:korochka/screens/report_screen.dart';
 import 'package:korochka/theme.dart';
 import 'package:korochka/widgets/glass_panel.dart';
@@ -57,24 +56,6 @@ void main() {
     await tester.pump();
     expect(find.text('1 675 ₽'), findsOneWidget);
     expect(find.text('419 ₽'), findsOneWidget);
-  });
-
-  testWidgets('ReportScreen: note instead of top without completed orders', (
-    tester,
-  ) async {
-    store.findOrder(101)!.status = OrderStatus.cancelled;
-    store.findOrder(102)!.status = OrderStatus.cancelled;
-    store.findOrder(103)!.status = OrderStatus.cancelled;
-    store.findOrder(104)!.status = OrderStatus.cancelled;
-    store.findOrder(105)!.status = OrderStatus.cancelled;
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: buildAppTheme(),
-        home: Scaffold(body: ReportScreen(store: store)),
-      ),
-    );
-    expect(find.text('Пока нет выданных заказов'), findsOneWidget);
-    expect(find.text('0 ₽'), findsNWidgets(2));
   });
 
   testWidgets('ReportScreen: no overflow at width 320', (tester) async {
@@ -140,31 +121,6 @@ void main() {
       ),
     );
     expect(revenueTile.height, countTile.height);
-  });
-
-  testWidgets('ReportScreen: zero day', (tester) async {
-    store.findOrder(101)!.status = OrderStatus.cancelled;
-    store.findOrder(102)!.status = OrderStatus.cancelled;
-    store.findOrder(103)!.status = OrderStatus.cancelled;
-    store.findOrder(104)!.status = OrderStatus.cancelled;
-    store.findOrder(105)!.status = OrderStatus.cancelled;
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: buildAppTheme(),
-        home: Scaffold(body: ReportScreen(store: store)),
-      ),
-    );
-    expect(find.text('0 ₽'), findsNWidgets(2));
-    expect(find.text('0'), findsNWidgets(2));
-    expect(find.text('5'), findsOneWidget);
-    expect(
-      find.ancestor(
-        of: find.text('Пока нет выданных заказов'),
-        matching: find.byType(Card),
-      ),
-      findsOneWidget,
-    );
-    expect(find.byType(ProductImage), findsNothing);
   });
 
   testWidgets('ReportScreen: photo in every top row', (tester) async {

@@ -47,7 +47,7 @@ void main() {
     store.advanceOrderStatus(order.number);
     store.advanceOrderStatus(order.number);
     store.advanceOrderStatus(order.number);
-    expect(order.status, OrderStatus.completed);
+    expect(store.findOrder(order.number)!.status, OrderStatus.completed);
     expect(store.canAddReview(5), isTrue);
     expect(store.canAddReview(1), isFalse);
   });

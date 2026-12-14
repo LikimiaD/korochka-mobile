@@ -56,13 +56,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: AppBar(
-        leading: Center(
-          child: GlassIconButton(
-            icon: Icons.arrow_back_ios_new,
-            tooltip: 'Назад',
-            onPressed: () => Navigator.pop(context),
-          ),
-        ),
+        leading: const GlassBackButton(),
         title: const Text('Безопасность'),
       ),
       body: GlowBackground(

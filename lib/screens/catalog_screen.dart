@@ -23,7 +23,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
   void _openProduct(Product product) {
     Navigator.push(
       context,
-      MaterialPageRoute(
+      MaterialPageRoute<void>(
         builder: (context) =>
             ProductScreen(store: widget.store, product: product),
       ),

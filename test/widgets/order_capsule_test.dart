@@ -47,7 +47,7 @@ void main() {
     tester.view.physicalSize = const Size(320, 640);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
-    order.status = OrderStatus.ready;
+    order = order.copyWith(status: OrderStatus.ready);
     await tester.pumpWidget(
       MaterialApp(
         theme: buildAppTheme(),

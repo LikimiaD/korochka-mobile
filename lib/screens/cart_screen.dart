@@ -20,7 +20,9 @@ class CartScreen extends StatelessWidget {
   void _openCheckout(BuildContext context) {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (context) => CheckoutScreen(store: store)),
+      MaterialPageRoute<void>(
+        builder: (context) => CheckoutScreen(store: store),
+      ),
     );
   }
 

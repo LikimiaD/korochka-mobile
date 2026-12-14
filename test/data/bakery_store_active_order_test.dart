@@ -27,7 +27,7 @@ void main() {
     store.advanceOrderStatus(second.number);
     store.advanceOrderStatus(second.number);
     store.advanceOrderStatus(second.number);
-    expect(second.status, OrderStatus.completed);
+    expect(store.findOrder(second.number)!.status, OrderStatus.completed);
     expect(store.activeOrder!.number, first.number);
 
     store.cancelOrder(first.number);
