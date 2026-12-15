@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="../../actions/workflows/ci-cd.yml"><img src="../../actions/workflows/ci-cd.yml/badge.svg" alt="CI/CD"></a>
-  <a href="../../releases/latest"><img src="https://img.shields.io/badge/version-1.0.0-E8833A" alt="Version"></a>
+  <a href="../../releases/latest"><img src="https://img.shields.io/badge/version-1.0.1-E8833A" alt="Version"></a>
   <img src="https://img.shields.io/badge/Flutter-3.50-02569B?logo=flutter&logoColor=white" alt="Flutter">
   <img src="https://img.shields.io/badge/Dart-3.14-0175C2?logo=dart&logoColor=white" alt="Dart">
   <img src="https://img.shields.io/badge/platform-Android%20%7C%20Web-3DDC84?logo=android&logoColor=white" alt="Platforms">
