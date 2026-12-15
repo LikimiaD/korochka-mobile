@@ -64,7 +64,7 @@ jobs:
           --dart-define=REGISTRATION=false
           --dart-define-from-file=.env.test
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: build/web
 
